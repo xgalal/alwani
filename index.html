@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" type="image/jpeg" href="assets/alwany-icon.jpg" />
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
     <title>ألواني - Alwani</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -24,17 +24,15 @@
         --radius: 18px;
         --shadow: 0 18px 40px rgba(0,0,0,.45);
       }
-      @media (prefers-color-scheme: light) {
-        :root {
-          --bg: #f4f5f9;
-          --bg-soft: #eceef4;
-          --card: #ffffff;
-          --card-2: #f6f7fb;
-          --line: #dde1ec;
-          --text: #171b26;
-          --muted: #5d6678;
-          --shadow: 0 14px 34px rgba(23,27,38,.12);
-        }
+      html[data-theme="light"] {
+        --bg: #f4f5f9;
+        --bg-soft: #eceef4;
+        --card: #ffffff;
+        --card-2: #f6f7fb;
+        --line: #dde1ec;
+        --text: #171b26;
+        --muted: #5d6678;
+        --shadow: 0 14px 34px rgba(23,27,38,.12);
       }
       * { box-sizing: border-box; }
       html { -webkit-text-size-adjust: 100%; }
@@ -52,7 +50,7 @@
 
       /* ===== Header ===== */
       header.top { display: flex; align-items: center; gap: 14px; padding: 6px 2px 18px; }
-      header.top img { width: 58px; height: 67px; object-fit: cover; border-radius: 14px; box-shadow: var(--shadow); flex: none; }
+      header.top img { width: 64px; height: 64px; object-fit: cover; border-radius: 16px; box-shadow: var(--shadow); flex: none; }
       header.top h1 { margin: 0; font-size: 1.7rem; font-weight: 900; line-height: 1.1; }
       header.top h1 .en-name { font-size: 1.05rem; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
       header.top p { margin: 2px 0 0; color: var(--muted); font-size: .95rem; font-weight: 600; }
@@ -90,7 +88,7 @@
         display: none; margin-top: 14px; padding: 12px 16px; border-radius: 12px;
         background: #fdecec; color: #8f1d1d; font-weight: 700; border: 1px solid #f3b8b8;
       }
-      @media (prefers-color-scheme: dark) { .error { background: #3a1717; color: #ffb4b4; border-color: #6e2b2b; } }
+      html[data-theme="dark"] .error { background: #3a1717; color: #ffb4b4; border-color: #6e2b2b; }
       .error.show { display: block; }
 
       /* ===== Results layout ===== */
@@ -165,11 +163,22 @@
 
       footer.note { margin-top: 34px; text-align: center; color: var(--muted); font-size: .88rem; font-weight: 600; line-height: 1.9; }
 
+      .toolbar { display: flex; gap: 10px; align-items: center; justify-content: flex-end; padding: 2px 2px 12px; }
+      .toolbar select { font: inherit; font-weight: 700; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; cursor: pointer; }
+      .theme-btn { appearance: none; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 10px; width: 44px; height: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+      .theme-btn svg { width: 22px; height: 22px; }
+      .theme-btn .sun { display: none; }
+      html[data-theme="light"] .theme-btn .sun { display: block; }
+      html[data-theme="light"] .theme-btn .moon { display: none; }
+
       .credit { margin-top: 26px; text-align: center; }
       .credit .by { font-size: 1.25rem; font-weight: 900; background: var(--rainbow); -webkit-background-clip: text; background-clip: text; color: transparent; }
-      .credit .wa-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; background: #25D366; color: #fff; text-decoration: none; font-weight: 800; font-size: 1rem; padding: 12px 22px; border-radius: 99px; box-shadow: var(--shadow); }
-      .credit .wa-btn:hover { filter: brightness(.95); }
-      .credit .wa-btn svg { width: 20px; height: 20px; fill: #fff; flex: none; }
+
+      .wa-float { position: fixed; left: 18px; bottom: 18px; z-index: 60; width: 56px; height: 56px; border-radius: 50%; background: #25D366; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 26px rgba(0,0,0,.35); text-decoration: none; }
+      .wa-float:hover { filter: brightness(1.05); }
+      .wa-float svg { width: 30px; height: 30px; fill: #fff; flex: none; }
+      .wa-float .tip { position: absolute; left: 66px; top: 50%; transform: translateY(-50%); background: #171b26; color: #fff; padding: 8px 13px; border-radius: 10px; font-weight: 800; font-size: .92rem; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; box-shadow: 0 10px 26px rgba(0,0,0,.35); }
+      .wa-float:hover .tip, .wa-float:focus-visible .tip { opacity: 1; }
 
       /* ===== Toast ===== */
       .toast {
@@ -186,11 +195,23 @@
   </head>
   <body>
     <div class="wrap">
+      <div class="toolbar">
+        <select id="langSelect" aria-label="Language">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+          <option value="zh">中文</option>
+        </select>
+        <button class="theme-btn" id="themeBtn" type="button" aria-label="تبديل الوضع الداكن والنهاري">
+          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+      </div>
       <header class="top">
-        <img src="assets/alwany-icon.jpg" alt="أيقونة تطبيق ألواني" />
+        <img src="assets/logo.png" alt="ألواني - Alwani" />
         <div>
           <h1>ألواني <span class="en-name" dir="ltr">- Alwani</span></h1>
-          <p>ارمي أي صورة… وخد كل أكواد ألوانها في ثانية</p>
+          <p data-i18n="tagline">ارمي أي صورة… وخد كل أكواد ألوانها في ثانية</p>
         </div>
       </header>
       <div class="rainbow-line" aria-hidden="true"></div>
@@ -205,13 +226,13 @@
             <span style="background:#37b6ff"></span>
             <span style="background:#8b5cf6"></span>
           </div>
-          <h2>اسحب صورة وارميها هنا</h2>
-          <p>أو دوس الزر واختارها من جهازك — وهطلّع لك كل ألوانها بأكواد الهكس والنسب المئوية، واللون السائد في الصورة.</p>
+          <h2 data-i18n="dropTitle">اسحب صورة وارميها هنا</h2>
+          <p data-i18n="dropText">أو دوس الزر واختارها من جهازك — وهطلّع لك كل ألوانها بأكواد الهكس والنسب المئوية، واللون السائد في الصورة.</p>
           <button class="btn" id="pickBtn" type="button">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
-            اختر صورة من جهازك
+            <span data-i18n="pickImage">اختر صورة من جهازك</span>
           </button>
-          <div class="hint">PNG · JPG · WebP · BMP · GIF — أو الصق صورة بـ <span class="mono">Ctrl+V</span></div>
+          <div class="hint"><span data-i18n="hint">PNG · JPG · WebP · BMP · GIF — أو الصق صورة بـ</span> <span class="mono">Ctrl+V</span></div>
         </section>
         <div class="error" id="errorBox" role="alert"></div>
 
@@ -224,39 +245,39 @@
 
             <div>
               <div class="controls">
-                <label for="countRange">عدد الألوان
+                <label for="countRange"><span data-i18n="colorCount">عدد الألوان</span>
                   <input type="range" id="countRange" min="6" max="12" step="1" value="8" />
                   <span class="count-badge mono" id="countBadge">8</span>
                 </label>
                 <span class="spacer"></span>
-                <button class="btn ghost" id="copyAllBtn" type="button">نسخ كل الأكواد</button>
-                <button class="btn warn" id="resetBtn" type="button">صورة جديدة</button>
+                <button class="btn ghost" id="copyAllBtn" type="button"><span data-i18n="copyAll">نسخ كل الأكواد</span></button>
+                <button class="btn warn" id="resetBtn" type="button"><span data-i18n="newImage">صورة جديدة</span></button>
               </div>
 
               <button class="dominant" id="dominantCard" type="button" title="دوس للنسخ"></button>
 
               <div class="prop-wrap">
-                <h3>توزيع الألوان في الصورة</h3>
+                <h3 data-i18n="distribution">توزيع الألوان في الصورة</h3>
                 <div class="prop-bar" id="propBar"></div>
               </div>
 
               <div class="grid-wrap">
-                <h3>كل الألوان — دوس على أي لون عشان تنسخ الكود</h3>
+                <h3 data-i18n="allColors">كل الألوان — دوس على أي لون عشان تنسخ الكود</h3>
                 <div class="grid" id="colorGrid"></div>
               </div>
             </div>
           </div>
         </section>
 
-        <footer class="note">الصورة بتتعالج على جهازك هنا في المتصفح، ومفيش أي صورة بتتبعت لأي مكان.</footer>
+        <footer class="note" data-i18n="note">الصورة بتتعالج على جهازك هنا في المتصفح، ومفيش أي صورة بتتبعت لأي مكان.</footer>
         <div class="credit">
-          <div class="by">برمجة وتصميم المهندس جلال مسعد</div>
-          <a class="wa-btn" href="https://wa.me/201026829385" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> تواصل عبر واتساب</a>
+          <div class="by" data-i18n="creditBy">برمجة وتصميم المهندس جلال مسعد</div>
         </div>
       </main>
     </div>
 
     <div class="toast" id="toast" role="status"><span class="dot" id="toastDot"></span><span id="toastText"></span></div>
+    <a class="wa-float" href="https://wa.me/201026829385" target="_blank" rel="noopener" aria-label="تواصل عبر واتساب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span class="tip" data-i18n="whatsappTip">تواصل عبر واتساب</span></a>
 
     <script>
       (function () {
@@ -283,6 +304,42 @@
         var palette = [];          // [{r,g,b,hex,pct}]
         var toastTimer = null;
 
+        var I18N = {
+          ar: { tagline: "ارمي أي صورة… وخد كل أكواد ألوانها في ثانية", dropTitle: "اسحب صورة وارميها هنا", dropText: "أو دوس الزر واختارها من جهازك — وهطلّع لك كل ألوانها بأكواد الهكس والنسب المئوية، واللون السائد في الصورة.", pickImage: "اختر صورة من جهازك", hint: "PNG · JPG · WebP · BMP · GIF — أو الصق صورة بـ", colorCount: "عدد الألوان", copyAll: "نسخ كل الأكواد", newImage: "صورة جديدة", distribution: "توزيع الألوان في الصورة", allColors: "كل الألوان — دوس على أي لون عشان تنسخ الكود", note: "الصورة بتتعالج على جهازك هنا في المتصفح، ومفيش أي صورة بتتبعت لأي مكان.", creditBy: "برمجة وتصميم المهندس جلال مسعد", whatsappTip: "تواصل عبر واتساب", themeLabel: "تبديل الوضع الداكن والنهاري", dropAria: "اختر صورة أو اسحبها هنا", tapToCopy: "دوس للنسخ", copiedCode: "اتنسخ الكود ", copiedAll: "اتنسخوا كل الأكواد ({n})", errNotImage: "الملف ده مش صورة. اختار ملف صورة (PNG أو JPG أو WebP…).", errEmpty: "الصورة دي فاضية أو مفيهاش ألوان قابلة للقراءة. جرّب صورة تانية.", errUnreadable: "معرفتش أقرا الصورة دي. جرّب صورة بصيغة PNG أو JPG.", pastedImage: "صورة ملصوقة", dimensions: "الأبعاد:", size: "الحجم:", dominant: "اللون السائد في الصورة", ofImage: "من الصورة", rankDominant: "السائد", copy: "انسخ" },
+          en: { tagline: "Drop any image… and get all its color codes in a second", dropTitle: "Drag an image and drop it here", dropText: "Or press the button and choose one from your device — I'll show you all its colors with HEX codes and percentages, and the dominant color in the image.", pickImage: "Choose an image from your device", hint: "PNG · JPG · WebP · BMP · GIF — or paste an image with", colorCount: "Number of colors", copyAll: "Copy all codes", newImage: "New image", distribution: "Color distribution in the image", allColors: "All colors — tap any color to copy its code", note: "The image is processed on your device, right here in the browser, and no image is sent anywhere.", creditBy: "Programming and design by Eng. Galal Mosad", whatsappTip: "Contact via WhatsApp", themeLabel: "Switch dark / light mode", dropAria: "Choose an image or drag one here", tapToCopy: "Tap to copy", copiedCode: "Copied code ", copiedAll: "All codes copied ({n})", errNotImage: "This file is not an image. Choose an image file (PNG, JPG, WebP…).", errEmpty: "This image is empty or has no readable colors. Try another image.", errUnreadable: "I couldn't read this image. Try a PNG or JPG image.", pastedImage: "Pasted image", dimensions: "Dimensions:", size: "Size:", dominant: "Dominant color in the image", ofImage: "of the image", rankDominant: "Dominant", copy: "Copy" },
+          fr: { tagline: "Déposez une image… et obtenez tous ses codes couleur en une seconde", dropTitle: "Glissez une image et déposez-la ici", dropText: "Ou appuyez sur le bouton et choisissez-en une sur votre appareil — je vous montrerai toutes ses couleurs avec les codes HEX et les pourcentages, ainsi que la couleur dominante de l'image.", pickImage: "Choisissez une image sur votre appareil", hint: "PNG · JPG · WebP · BMP · GIF — ou collez une image avec", colorCount: "Nombre de couleurs", copyAll: "Copier tous les codes", newImage: "Nouvelle image", distribution: "Répartition des couleurs dans l'image", allColors: "Toutes les couleurs — touchez une couleur pour copier son code", note: "L'image est traitée sur votre appareil, ici dans le navigateur, et aucune image n'est envoyée ailleurs.", creditBy: "Programmation et design par l'ingénieur Galal Mosad", whatsappTip: "Contacter via WhatsApp", themeLabel: "Basculer entre le mode sombre et clair", dropAria: "Choisissez une image ou glissez-en une ici", tapToCopy: "Touchez pour copier", copiedCode: "Code copié ", copiedAll: "Tous les codes ont été copiés ({n})", errNotImage: "Ce fichier n'est pas une image. Choisissez un fichier image (PNG, JPG, WebP…).", errEmpty: "Cette image est vide ou ne contient aucune couleur lisible. Essayez une autre image.", errUnreadable: "Impossible de lire cette image. Essayez une image PNG ou JPG.", pastedImage: "Image collée", dimensions: "Dimensions :", size: "Taille :", dominant: "Couleur dominante de l'image", ofImage: "de l'image", rankDominant: "Dominante", copy: "Copier" },
+          zh: { tagline: "拖入任意图片…一秒获取所有颜色代码", dropTitle: "将图片拖放到这里", dropText: "或点击按钮从设备中选择一张图片——我会显示它的所有颜色、HEX 代码和百分比，以及图片中的主色。", pickImage: "从设备中选择图片", hint: "PNG · JPG · WebP · BMP · GIF——或按", colorCount: "颜色数量", copyAll: "复制所有代码", newImage: "新图片", distribution: "图片颜色分布", allColors: "所有颜色——点击任意颜色复制代码", note: "图片直接在浏览器中本地处理，不会发送到任何地方。", creditBy: "由工程师 Galal Mosad 编程与设计", whatsappTip: "通过 WhatsApp 联系", themeLabel: "切换深色 / 浅色模式", dropAria: "选择图片或将图片拖到这里", tapToCopy: "点击复制", copiedCode: "已复制代码 ", copiedAll: "已复制所有代码（{n}）", errNotImage: "该文件不是图片。请选择图片文件（PNG、JPG、WebP…）。", errEmpty: "该图片为空或没有可读取的颜色。请尝试另一张图片。", errUnreadable: "无法读取该图片。请尝试 PNG 或 JPG 图片。", pastedImage: "粘贴的图片", dimensions: "尺寸：", size: "大小：", dominant: "图片主色", ofImage: "图片占比", rankDominant: "主色", copy: "复制" }
+        };
+        var currentLang = "ar";
+        function t(key) { var d = I18N[currentLang] || I18N.ar; return d[key] || I18N.ar[key] || key; }
+        function applyLang(lang) {
+          currentLang = I18N[lang] ? lang : "ar";
+          document.documentElement.lang = currentLang;
+          document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+          var els = document.querySelectorAll("[data-i18n]");
+          for (var i = 0; i < els.length; i++) { els[i].textContent = t(els[i].getAttribute("data-i18n")); }
+          var themeBtn = document.getElementById("themeBtn");
+          if (themeBtn) themeBtn.setAttribute("aria-label", t("themeLabel"));
+          dropZone.setAttribute("aria-label", t("dropAria"));
+          dominantCard.title = t("tapToCopy");
+          var wa = document.querySelector(".wa-float");
+          if (wa) wa.setAttribute("aria-label", t("whatsappTip"));
+          try { localStorage.setItem("alwani-lang", currentLang); } catch (e) {}
+          if (palette.length) render();
+        }
+        function applyTheme(theme) {
+          document.documentElement.setAttribute("data-theme", theme);
+          try { localStorage.setItem("alwani-theme", theme); } catch (e) {}
+        }
+        (function initLangTheme() {
+          var savedLang = null, savedTheme = null;
+          try { savedLang = localStorage.getItem("alwani-lang"); savedTheme = localStorage.getItem("alwani-theme"); } catch (e) {}
+          applyTheme(savedTheme || (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+          var langSel = document.getElementById("langSelect");
+          if (langSel) langSel.value = savedLang && I18N[savedLang] ? savedLang : "ar";
+          applyLang(langSel ? langSel.value : "ar");
+        })();
+
         var copySvg = '<svg class="copy-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 
         function toHex(r, g, b) {
@@ -304,7 +361,7 @@
         function hideError() { errorBox.classList.remove("show"); }
 
         function showToast(hex) {
-          toastText.textContent = "اتنسخ الكود " + hex;
+          toastText.textContent = t("copiedCode") + hex;
           toastDot.style.background = hex;
           toast.classList.add("show");
           if (toastTimer) clearTimeout(toastTimer);
@@ -332,7 +389,7 @@
           hideError();
           if (!file) return;
           if (file.type && file.type.indexOf("image/") !== 0) {
-            showError("الملف ده مش صورة. اختار ملف صورة (PNG أو JPG أو WebP…).");
+            showError(t("errNotImage"));
             return;
           }
           var url = URL.createObjectURL(file);
@@ -341,22 +398,22 @@
             currentImage = img;
             currentPixels = samplePixels(img);
             if (!currentPixels) {
-              showError("الصورة دي فاضية أو مفيهاش ألوان قابلة للقراءة. جرّب صورة تانية.");
+              showError(t("errEmpty"));
               return;
             }
             previewImg.src = url;
             var sizeKb = Math.max(1, Math.round(file.size / 1024));
             previewMeta.innerHTML =
-              "<b>" + escapeHtml(file.name || "صورة ملصوقة") + "</b><br>" +
-              "الأبعاد: <span class='mono'>" + img.naturalWidth + " × " + img.naturalHeight + "</span><br>" +
-              "الحجم: <span class='mono'>" + sizeKb + " KB</span>";
+              "<b>" + escapeHtml(file.name || t("pastedImage")) + "</b><br>" +
+              t("dimensions") + " <span class='mono'>" + img.naturalWidth + " × " + img.naturalHeight + "</span><br>" +
+              t("size") + " <span class='mono'>" + sizeKb + " KB</span>";
             results.classList.add("show");
             analyze();
             results.scrollIntoView({ behavior: "smooth", block: "start" });
           };
           img.onerror = function () {
             URL.revokeObjectURL(url);
-            showError("معرفتش أقرا الصورة دي. جرّب صورة بصيغة PNG أو JPG.");
+            showError(t("errUnreadable"));
           };
           img.src = url;
         }
@@ -487,11 +544,11 @@
           dominantCard.style.background = dom.hex;
           dominantCard.style.color = domText;
           dominantCard.innerHTML =
-            "<span><span class='tag'>اللون السائد في الصورة</span><br>" +
+            "<span><span class='tag'>" + t("dominant") + "</span><br>" +
             "<span class='hex mono'>" + dom.hex + "</span><br>" +
             "<span class='rgb mono'>RGB " + dom.r + ", " + dom.g + ", " + dom.b + "</span></span>" +
             copySvg +
-            "<span class='pct'>" + fmtPctLatin(dom.pct) + "<small>من الصورة</small></span>";
+            "<span class='pct'>" + fmtPctLatin(dom.pct) + "<small>" + t("ofImage") + "</small></span>";
           dominantCard.onclick = function () { copyText(dom.hex, dom.hex); };
 
           propBar.innerHTML = "";
@@ -505,7 +562,7 @@
             seg.style.color = t;
             seg.style.flex = c.pct + " 1 0";
             seg.title = c.hex + " — " + fmtPctLatin(c.pct);
-            seg.setAttribute("aria-label", "انسخ " + c.hex);
+            seg.setAttribute("aria-label", t("copy") + " " + c.hex);
             if (c.pct >= 7) {
               var lbl = document.createElement("span");
               lbl.textContent = fmtPctLatin(c.pct);
@@ -519,10 +576,10 @@
             card.className = "swatch";
             card.style.background = c.hex;
             card.style.color = t;
-            card.setAttribute("aria-label", "انسخ الكود " + c.hex);
+            card.setAttribute("aria-label", t("copy") + " " + c.hex);
             card.innerHTML =
               "<span class='fill'>" +
-                (idx === 0 ? "<span class='rank'>السائد</span>" : "") +
+                (idx === 0 ? "<span class='rank'>" + t("rankDominant") + "</span>" : "") +
                 "<span class='pct-chip'>" + fmtPctLatin(c.pct) + "</span>" +
               "</span>" +
               "<span class='info'><span><span class='hex mono'>" + c.hex + "</span>" +
@@ -590,12 +647,18 @@
           if (!palette.length) return;
           var lines = palette.map(function (c) { return c.hex + "  " + fmtPctLatin(c.pct); });
           copyText(lines.join("\n"), null);
-          toastText.textContent = "اتنسخوا كل الأكواد (" + palette.length + ")";
+          toastText.textContent = t("copiedAll").replace("{n}", palette.length);
           toastDot.style.background = palette[0].hex;
           toast.classList.add("show");
           if (toastTimer) clearTimeout(toastTimer);
           toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 1800);
         });
+
+        document.getElementById("themeBtn").addEventListener("click", function () {
+          var cur = document.documentElement.getAttribute("data-theme") || "dark";
+          applyTheme(cur === "dark" ? "light" : "dark");
+        });
+        document.getElementById("langSelect").addEventListener("change", function (e) { applyLang(e.target.value); });
 
         resetBtn.addEventListener("click", function () {
           currentImage = null;
