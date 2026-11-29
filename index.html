@@ -433,7 +433,7 @@
 
         /* Downscale + read pixels once per image */
         function samplePixels(img) {
-          var MAX = 160;
+          var MAX = 256;
           var scale = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
           var w = Math.max(1, Math.round(img.naturalWidth * scale));
           var h = Math.max(1, Math.round(img.naturalHeight * scale));
@@ -452,7 +452,7 @@
           return pts.length ? pts : null;
         }
 
-        /* ---------- median-cut extraction ---------- */
+        /* ---------- k-means extraction ---------- */
         function extractPalette(points, k) {
           // histogram on 5 bits per channel, keeping sums for true averages
           var hist = {};
@@ -468,66 +468,62 @@
             return { n: c.n, r: c.r / c.n, g: c.g / c.n, b: c.b / c.n };
           });
           var total = points.length;
-
-          function channelRange(box, ch) {
-            var mn = 255, mx = 0;
-            for (var j = 0; j < box.length; j++) {
-              var v = box[j][ch];
-              if (v < mn) mn = v;
-              if (v > mx) mx = v;
-            }
-            return mx - mn;
+          if (cells.length <= k) {
+            return cells.map(function (c) {
+              return { r: Math.round(c.r), g: Math.round(c.g), b: Math.round(c.b), hex: toHex(c.r, c.g, c.b), pct: (c.n / total) * 100 };
+            }).sort(function (a, b) { return b.pct - a.pct; });
           }
-          function boxCount(box) {
-            var s = 0;
-            for (var j = 0; j < box.length; j++) s += box[j].n;
-            return s;
+          // k-means with deterministic farthest-point start: finds the real
+          // color clusters instead of slicing the image into equal-count boxes
+          cells.sort(function (a, b) { return b.n - a.n; });
+          var centers = [{ r: cells[0].r, g: cells[0].g, b: cells[0].b }];
+          while (centers.length < k) {
+            var best = null, bestScore = -1;
+            for (var j = 0; j < cells.length; j++) {
+              var dMin = Infinity;
+              for (var c2 = 0; c2 < centers.length; c2++) {
+                var dr = cells[j].r - centers[c2].r, dg = cells[j].g - centers[c2].g, db = cells[j].b - centers[c2].b;
+                var d = dr * dr + dg * dg + db * db;
+                if (d < dMin) dMin = d;
+              }
+              var score = dMin * Math.log(1 + cells[j].n);
+              if (score > bestScore) { bestScore = score; best = cells[j]; }
+            }
+            centers.push({ r: best.r, g: best.g, b: best.b });
           }
-
-          var boxes = [cells.slice()];
-          var guard = 0;
-          while (boxes.length < k && guard++ < 200) {
-            // pick the splittable box with the largest population × range
-            var bestIdx = -1, bestScore = -1, bestCh = "r";
-            for (var bi = 0; bi < boxes.length; bi++) {
-              if (boxes[bi].length < 2) continue;
-              var ranges = { r: channelRange(boxes[bi], "r"), g: channelRange(boxes[bi], "g"), b: channelRange(boxes[bi], "b") };
-              var ch = "r";
-              if (ranges.g >= ranges.r && ranges.g >= ranges.b) ch = "g";
-              else if (ranges.b >= ranges.r) ch = "b";
-              var score = boxCount(boxes[bi]) * Math.max(ranges[ch], 1);
-              if (score > bestScore) { bestScore = score; bestIdx = bi; bestCh = ch; }
+          var assign = new Array(cells.length).fill(0);
+          for (var it = 0; it < 40; it++) {
+            var moved = 0;
+            for (var j2 = 0; j2 < cells.length; j2++) {
+              var bd = Infinity, bi = 0;
+              for (var c3 = 0; c3 < k; c3++) {
+                var dr2 = cells[j2].r - centers[c3].r, dg2 = cells[j2].g - centers[c3].g, db2 = cells[j2].b - centers[c3].b;
+                var d2 = dr2 * dr2 + dg2 * dg2 + db2 * db2;
+                if (d2 < bd) { bd = d2; bi = c3; }
+              }
+              if (assign[j2] !== bi) { assign[j2] = bi; moved++; }
             }
-            if (bestIdx < 0) break;
-            var box = boxes.splice(bestIdx, 1)[0];
-            box.sort(function (a, b) { return a[bestCh] - b[bestCh]; });
-            var half = boxCount(box) / 2, acc = 0, splitAt = 1;
-            for (var si = 0; si < box.length - 1; si++) {
-              acc += box[si].n;
-              if (acc >= half) { splitAt = si + 1; break; }
+            var sums = centers.map(function () { return { n: 0, r: 0, g: 0, b: 0 }; });
+            for (var j3 = 0; j3 < cells.length; j3++) {
+              var s2 = sums[assign[j3]];
+              s2.n += cells[j3].n; s2.r += cells[j3].r * cells[j3].n; s2.g += cells[j3].g * cells[j3].n; s2.b += cells[j3].b * cells[j3].n;
             }
-            boxes.push(box.slice(0, splitAt));
-            boxes.push(box.slice(splitAt));
+            var maxShift = 0;
+            for (var c4 = 0; c4 < k; c4++) {
+              if (sums[c4].n > 0) {
+                var nr = sums[c4].r / sums[c4].n, ng = sums[c4].g / sums[c4].n, nb = sums[c4].b / sums[c4].n;
+                maxShift = Math.max(maxShift, Math.abs(nr - centers[c4].r) + Math.abs(ng - centers[c4].g) + Math.abs(nb - centers[c4].b));
+                centers[c4] = { r: nr, g: ng, b: nb };
+              }
+            }
+            if (moved === 0 || maxShift < 0.5) break;
           }
-
-          var colors = boxes.map(function (box) {
-            var n = 0, r = 0, g = 0, b = 0;
-            for (var j = 0; j < box.length; j++) {
-              n += box[j].n; r += box[j].r * box[j].n; g += box[j].g * box[j].n; b += box[j].b * box[j].n;
-            }
-            return { r: r / n, g: g / n, b: b / n, n: n };
-          }).filter(function (c) { return c.n > 0; });
-
-          colors.sort(function (a, b) { return b.n - a.n; });
-
-          var out = colors.map(function (c) {
-            return {
-              r: Math.round(c.r), g: Math.round(c.g), b: Math.round(c.b),
-              hex: toHex(c.r, c.g, c.b),
-              pct: (c.n / total) * 100
-            };
-          });
-          // nudge the largest slice so rounded percentages total exactly 100.0
+          var counts = new Array(k).fill(0);
+          for (var j4 = 0; j4 < cells.length; j4++) counts[assign[j4]] += cells[j4].n;
+          var out = centers.map(function (c, idx) {
+            return { r: Math.round(c.r), g: Math.round(c.g), b: Math.round(c.b), hex: toHex(c.r, c.g, c.b), pct: (counts[idx] / total) * 100 };
+          }).filter(function (c) { return c.pct > 0.05; });
+          out.sort(function (a, b) { return b.pct - a.pct; });
           if (out.length) {
             var sum = 0;
             out.forEach(function (c) { sum += Math.round(c.pct * 10) / 10; });
