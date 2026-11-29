@@ -334,6 +334,11 @@
           document.documentElement.setAttribute("data-theme", theme);
           try { localStorage.setItem("alwani-theme", theme); } catch (e) {}
         }
+        if ("serviceWorker" in navigator) {
+          window.addEventListener("load", function () {
+            navigator.serviceWorker.register("sw.js").catch(function () {});
+          });
+        }
         (function initLangTheme() {
           var savedLang = null, savedTheme = null;
           try { savedLang = localStorage.getItem("alwani-lang"); savedTheme = localStorage.getItem("alwani-theme"); } catch (e) {}
