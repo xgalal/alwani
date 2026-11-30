@@ -27,6 +27,7 @@
         --rainbow: linear-gradient(90deg,#37b6ff,#22c1a3,#a8d93a,#ffc531,#f2762e,#e84e9a,#8b5cf6,#37b6ff);
         --radius: 18px;
         --shadow: 0 18px 40px rgba(0,0,0,.45);
+        --spring: cubic-bezier(.3, 1.45, .5, 1);
       }
       html[data-theme="light"] {
         --bg: #f4f5f9;
@@ -231,7 +232,27 @@
       }
       .toast.show { opacity: 1; transform: translateY(0); }
       .toast .dot { width: 16px; height: 16px; border-radius: 5px; flex: none; border: 1px solid rgba(255,255,255,.35); }
-      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+      /* ===== Micro-interactions (inspired by UI Moments, MIT — github.com/guanmo-ai/ui-moments) ===== */
+      .btn, .swatch, .dominant, .dir-btn, .theme-btn, .surprise-btn { position: relative; overflow: hidden; }
+      .ripple { position: absolute; border-radius: 50%; background: currentColor; opacity: .22; pointer-events: none; transform: translate(-50%, -50%) scale(0); animation: rippleOut .55s ease-out forwards; z-index: 1; }
+      @keyframes rippleOut { to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+      .btn:active, .swatch:active, .dominant:active, .dir-btn:active { transition-timing-function: var(--spring); }
+      @keyframes popIn { from { opacity: 0; transform: translateY(10px) scale(.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
+      .swatch { animation: popIn .45s var(--spring) backwards; animation-delay: calc(var(--i, 0) * 40ms); }
+      .dominant { animation: popIn .5s var(--spring) backwards; }
+      .swatch .check-ic, .dominant .check-ic { display: none; width: 20px; height: 20px; flex: none; }
+      .swatch .check-ic { margin-inline-start: auto; }
+      .swatch.copied .copy-ic, .dominant.copied .copy-ic { display: none; }
+      .swatch.copied .check-ic, .dominant.copied .check-ic { display: block; animation: checkPop .45s var(--spring); }
+      @keyframes checkPop { 0% { transform: scale(.3) rotate(-30deg); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1) rotate(0); } }
+      .prop-bar button { transition: filter .12s, flex-grow .55s var(--spring); }
+      .theme-btn.pop svg { animation: themePop .5s var(--spring); }
+      @keyframes themePop { 0% { transform: rotate(-120deg) scale(.4); } 60% { transform: rotate(10deg) scale(1.15); } 100% { transform: rotate(0) scale(1); } }
+      .drop .art span { transition: transform .3s var(--spring); will-change: transform; }
+      .gradient-preview { background-size: 200% 200%; animation: gradShift 7s ease-in-out infinite alternate; }
+      @keyframes gradShift { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
     </style>
   </head>
   <body>
@@ -376,6 +397,7 @@
         function renderGradient() {
           if (!palette.length) return;
           gradientPreview.style.background = gradientCss().replace("background: ", "").replace(";", "");
+          gradientPreview.style.backgroundSize = "200% 200%";
           gradientCode.textContent = gradientCss();
         }
 
@@ -426,6 +448,7 @@
         })();
 
         var copySvg = '<svg class="copy-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+        var checkSvg = '<svg class="check-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>';
 
         function toHex(r, g, b) {
           function h(v) { var s = Math.round(v).toString(16); return s.length === 1 ? "0" + s : s; }
@@ -628,9 +651,13 @@
             "<span><span class='tag'>" + t("dominant") + "</span><br>" +
             "<span class='hex mono'>" + dom.hex + "</span><br>" +
             "<span class='rgb mono'>RGB " + dom.r + ", " + dom.g + ", " + dom.b + "</span></span>" +
-            copySvg +
+            copySvg + checkSvg +
             "<span class='pct'>" + fmtPctLatin(dom.pct) + "<small>" + t("ofImage") + "</small></span>";
-          dominantCard.onclick = function () { copyText(dom.hex, dom.hex); };
+          dominantCard.onclick = function () {
+            copyText(dom.hex, dom.hex);
+            dominantCard.classList.add("copied");
+            setTimeout(function () { dominantCard.classList.remove("copied"); }, 900);
+          };
 
           propBar.innerHTML = "";
           colorGrid.innerHTML = "";
@@ -641,7 +668,8 @@
             seg.type = "button";
             seg.style.background = c.hex;
             seg.style.color = tc;
-            seg.style.flex = c.pct + " 1 0";
+            seg.style.flex = "0 1 0";
+            setTimeout(function () { seg.style.flex = c.pct + " 1 0"; }, 40 + idx * 50);
             seg.title = c.hex + " — " + fmtPctLatin(c.pct);
             seg.setAttribute("aria-label", t("copy") + " " + c.hex);
             if (c.pct >= 7) {
@@ -657,6 +685,7 @@
             card.className = "swatch";
             card.style.background = c.hex;
             card.style.color = tc;
+            card.style.setProperty("--i", idx);
             card.setAttribute("aria-label", t("copy") + " " + c.hex);
             card.innerHTML =
               "<span class='fill'>" +
@@ -665,7 +694,7 @@
               "</span>" +
               "<span class='info'><span><span class='hex mono'>" + c.hex + "</span>" +
               "<span class='rgb mono'>RGB " + c.r + " · " + c.g + " · " + c.b + "</span></span>" +
-              copySvg + "</span>";
+              copySvg + checkSvg + "</span>";
             card.addEventListener("click", function () {
               copyText(c.hex, c.hex);
               card.classList.add("copied");
@@ -736,9 +765,47 @@
           toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 1800);
         });
 
+        /* ---------- micro-interactions: tap ripple (UI Moments inspired) ---------- */
+        document.addEventListener("pointerdown", function (e) {
+          var el = e.target.closest(".btn, .swatch, .dominant, .dir-btn, .theme-btn, .surprise-btn");
+          if (!el) return;
+          var rect = el.getBoundingClientRect();
+          var d = Math.max(rect.width, rect.height) * 2.2;
+          var r = document.createElement("span");
+          r.className = "ripple";
+          r.style.width = r.style.height = d + "px";
+          r.style.left = (e.clientX - rect.left) + "px";
+          r.style.top = (e.clientY - rect.top) + "px";
+          el.appendChild(r);
+          setTimeout(function () { r.remove(); }, 600);
+        });
+
+        /* ---------- micro-interactions: magnet dots in the drop zone ---------- */
+        (function () {
+          var dots = Array.prototype.slice.call(document.querySelectorAll(".drop .art span"));
+          if (!dots.length) return;
+          dropZone.addEventListener("pointermove", function (e) {
+            dots.forEach(function (dot) {
+              var r = dot.getBoundingClientRect();
+              var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+              var dx = e.clientX - cx, dy = e.clientY - cy;
+              var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+              var pull = Math.min(7, (90 / dist) * 7);
+              dot.style.transform = "translate(" + (dx / dist * pull).toFixed(1) + "px," + (dy / dist * pull).toFixed(1) + "px)";
+            });
+          });
+          dropZone.addEventListener("pointerleave", function () {
+            dots.forEach(function (dot) { dot.style.transform = ""; });
+          });
+        })();
+
         document.getElementById("themeBtn").addEventListener("click", function () {
           var cur = document.documentElement.getAttribute("data-theme") || "dark";
           applyTheme(cur === "dark" ? "light" : "dark");
+          var btn = document.getElementById("themeBtn");
+          btn.classList.remove("pop");
+          void btn.offsetWidth;
+          btn.classList.add("pop");
         });
         document.getElementById("langSelect").addEventListener("change", function (e) { applyLang(e.target.value); });
 
