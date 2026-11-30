@@ -270,6 +270,23 @@
       .history-item:hover { transform: translateY(-2px); }
       .history-item span { width: 26px; height: 100%; display: block; }
       .history-empty { color: var(--muted); font-weight: 600; font-size: .9rem; }
+      /* ===== views + drawer menu ===== */
+      .view { display: none; }
+      .view.active { display: block; }
+      .menu-btn { appearance: none; border: 1px solid var(--line); background: var(--card-2); color: var(--text); border-radius: 12px; width: 44px; height: 44px; cursor: pointer; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; flex: none; }
+      .menu-btn span { display: block; width: 20px; height: 2.5px; border-radius: 2px; background: var(--text); }
+      .drawer-overlay { position: fixed; inset: 0; z-index: 90; background: rgba(6,10,8,.6); opacity: 0; pointer-events: none; transition: opacity .2s; }
+      .drawer-overlay.show { opacity: 1; pointer-events: auto; }
+      .drawer { position: fixed; top: 0; bottom: 0; right: 0; z-index: 95; width: min(320px, 84vw); background: var(--card); border-inline-start: 1px solid var(--line); box-shadow: 0 0 40px rgba(0,0,0,.35); transform: translateX(105%); transition: transform .25s var(--spring); display: flex; flex-direction: column; padding: 16px; }
+      .drawer.open { transform: translateX(0); }
+      .drawer-head { display: flex; align-items: center; justify-content: space-between; font-weight: 900; font-size: 1.05rem; margin-bottom: 10px; }
+      .drawer-close { appearance: none; border: 0; background: var(--card-2); color: var(--text); font: inherit; font-weight: 900; width: 36px; height: 36px; border-radius: 10px; cursor: pointer; }
+      .drawer-item { display: flex; align-items: center; gap: 12px; text-align: start; font: inherit; background: none; border: 1px solid transparent; border-radius: 14px; padding: 12px; cursor: pointer; color: var(--text); margin-bottom: 6px; }
+      .drawer-item:hover { background: var(--card-2); }
+      .drawer-item.active { background: var(--card-2); border-color: var(--line); }
+      .drawer-dot { width: 12px; height: 12px; border-radius: 4px; flex: none; }
+      .drawer-text { display: flex; flex-direction: column; gap: 2px; }
+      .drawer-text small { color: var(--muted); font-weight: 600; font-size: .85rem; }
       /* ===== harmonies + library ===== */
       .full-section { margin-top: 26px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
       .full-section h3 { margin: 0 0 6px; font-size: 1.1rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
@@ -300,6 +317,7 @@
   <body>
     <div class="wrap">
       <div class="toolbar">
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="القائمة الرئيسية"><span></span><span></span><span></span></button>
         <select id="langSelect" aria-label="Language">
           <option value="ar">العربية</option>
           <option value="en">English</option>
@@ -321,6 +339,7 @@
       <div class="rainbow-line" aria-hidden="true"></div>
 
       <main>
+        <section class="view active" id="view-home">
         <section class="drop" id="dropZone" tabindex="0" role="button" aria-label="اختر صورة أو اسحبها هنا">
           <div class="art" aria-hidden="true">
             <span style="background:#e84e4e"></span>
@@ -387,8 +406,9 @@
             </div>
           </div>
         </section>
+        </section>
 
-        <section class="full-section harmony-section">
+        <section class="view full-section harmony-section" id="view-harmony">
           <h3 data-i18n="harmonyTitle">تناسقات الألوان</h3>
           <p class="section-hint" data-i18n="harmonyHint">اختار لون وطلّع التناسقات الجاهزة ليه — ودوس «استخدام» عشان تطبق أي تناسق على البالتة.</p>
           <div class="harmony-base">
@@ -398,7 +418,7 @@
           <div id="harmonyRows"></div>
         </section>
 
-        <section class="full-section library-section">
+        <section class="view full-section library-section" id="view-library">
           <h3 data-i18n="libraryTitle">مكتبة بالتات جاهزة</h3>
           <p class="section-hint" data-i18n="libraryHint">بالتات جاهزة حسب المجال — دوس على أي بالتة عشان تطبقها، ودوس على أي لون عشان تنسخه.</p>
           <div class="lib-chips" id="libChips"></div>
@@ -411,6 +431,26 @@
         </div>
       </main>
     </div>
+
+    <div class="drawer-overlay" id="drawerOverlay"></div>
+    <nav class="drawer" id="drawer" aria-label="القائمة الرئيسية">
+      <div class="drawer-head">
+        <span data-i18n="menuTools">أدوات أخرى</span>
+        <button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق القائمة">✕</button>
+      </div>
+      <button class="drawer-item active" type="button" data-view="home">
+        <span class="drawer-dot" style="background:#22c1a3"></span>
+        <span class="drawer-text"><b data-i18n="menuHome">الرئيسية</b><small data-i18n="menuHomeDesc">استخراج الألوان من صورة</small></span>
+      </button>
+      <button class="drawer-item" type="button" data-view="library">
+        <span class="drawer-dot" style="background:#e84e9a"></span>
+        <span class="drawer-text"><b data-i18n="menuLibrary">مكتبة البالتات</b><small data-i18n="menuLibraryDesc">بالتات جاهزة حسب المجال</small></span>
+      </button>
+      <button class="drawer-item" type="button" data-view="harmony">
+        <span class="drawer-dot" style="background:#37b6ff"></span>
+        <span class="drawer-text"><b data-i18n="menuHarmony">مولد التناسقات</b><small data-i18n="menuHarmonyDesc">تناسقات من لون واحد</small></span>
+      </button>
+    </nav>
 
     <div class="toast" id="toast" role="status"><span class="dot" id="toastDot"></span><span id="toastText"></span></div>
     <button class="surprise-btn" id="surpriseBtn" type="button" data-i18n="surpriseBtn">اضغط مفاجأة</button>
@@ -639,6 +679,7 @@
           countBadge.textContent = palette.length;
           harmonyBase.value = hexes[0];
           renderHarmonies();
+          showView("home");
           results.classList.add("show");
           render();
           results.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -658,7 +699,15 @@
           { id: "fashion", ar: "ملابس وموضة", en: "Fashion", fr: "Mode", zh: "时尚" },
           { id: "tech", ar: "شركات وتقنية", en: "Tech & business", fr: "Tech et entreprises", zh: "科技与企业" },
           { id: "education", ar: "تعليم", en: "Education", fr: "Éducation", zh: "教育" },
-          { id: "beauty", ar: "تجميل وسبا", en: "Beauty & spa", fr: "Beauté et spa", zh: "美容与水疗" }
+          { id: "beauty", ar: "تجميل وسبا", en: "Beauty & spa", fr: "Beauté et spa", zh: "美容与水疗" },
+          { id: "realestate", ar: "عقارات", en: "Real estate", fr: "Immobilier", zh: "房地产" },
+          { id: "automotive", ar: "سيارات", en: "Cars & auto", fr: "Automobile", zh: "汽车" },
+          { id: "sports", ar: "رياضة ولياقة", en: "Sports & fitness", fr: "Sport et fitness", zh: "运动健身" },
+          { id: "kids", ar: "أطفال", en: "Kids", fr: "Enfants", zh: "儿童" },
+          { id: "luxury", ar: "مجوهرات وفخامة", en: "Luxury & jewelry", fr: "Luxe et joaillerie", zh: "奢侈珠宝" },
+          { id: "bakery", ar: "حلويات ومخابز", en: "Bakery & desserts", fr: "Boulangerie et pâtisserie", zh: "烘焙甜点" },
+          { id: "travel", ar: "سفر وسياحة", en: "Travel & tourism", fr: "Voyage et tourisme", zh: "旅行旅游" },
+          { id: "nature", ar: "زراعة وطبيعة", en: "Nature & organic", fr: "Nature et bio", zh: "自然有机" }
         ];
         var LIBRARY = [
           { cat: "medical", name: { ar: "هدوء طبي", en: "Calm clinic", fr: "Clinique calme", zh: "宁静诊所" }, colors: ["#0E7C7B", "#2AB5A3", "#E8F6F3", "#1B4965", "#7FBFB5"] },
@@ -676,7 +725,55 @@
           { cat: "education", name: { ar: "فصل مبهج", en: "Bright classroom", fr: "Classe joyeuse", zh: "明亮课堂" }, colors: ["#F59E0B", "#FBBF24", "#FEF3C7", "#1D4ED8", "#EFF6FF"] },
           { cat: "education", name: { ar: "تعلم ممتع", en: "Fun learning", fr: "Apprentissage ludique", zh: "趣味学习" }, colors: ["#8B5CF6", "#C4B5FD", "#EDE9FE", "#F59E0B", "#111827"] },
           { cat: "beauty", name: { ar: "وردي ناعم", en: "Soft pink", fr: "Rose doux", zh: "柔和粉" }, colors: ["#EC4899", "#F9A8D4", "#FDF2F8", "#9D174D", "#F5F3FF"] },
-          { cat: "beauty", name: { ar: "لافندر هادئ", en: "Calm lavender", fr: "Lavande calme", zh: "宁静薰衣草" }, colors: ["#A78BFA", "#DDD6FE", "#F5F3FF", "#F472B6", "#FDE68A"] }
+          { cat: "beauty", name: { ar: "لافندر هادئ", en: "Calm lavender", fr: "Lavande calme", zh: "宁静薰衣草" }, colors: ["#A78BFA", "#DDD6FE", "#F5F3FF", "#F472B6", "#FDE68A"] },
+          { cat: "medical", name: { ar: "أزرق مستشفى", en: "Hospital blue" }, colors: ["#0B5FA5", "#3E9BDD", "#D6EBFA", "#083358", "#8ECAE6"] },
+          { cat: "medical", name: { ar: "رعاية هادئة", en: "Gentle care" }, colors: ["#2A9D8F", "#8AB17D", "#E9F5EC", "#264653", "#E9C46A"] },
+          { cat: "pharmacy", name: { ar: "شفاء أخضر", en: "Green healing" }, colors: ["#2D6A4F", "#52B788", "#D8F3DC", "#1B4332", "#B7E4C7"] },
+          { cat: "pharmacy", name: { ar: "دواء نظيف", en: "Clean pharma" }, colors: ["#0077B6", "#90E0EF", "#CAF0F8", "#023E8A", "#48CAE4"] },
+          { cat: "restaurant", name: { ar: "بيتزا إيطالية", en: "Italian pizza" }, colors: ["#9C2B2E", "#E4572E", "#F3A712", "#2E1A1A", "#F6E8D8"] },
+          { cat: "restaurant", name: { ar: "شرقي", en: "Oriental taste" }, colors: ["#7B2D26", "#C68B59", "#F2D5B8", "#3E2723", "#D9A441"] },
+          { cat: "cafe", name: { ar: "لاتيه", en: "Latte art" }, colors: ["#8B5E34", "#C89F7A", "#F3E5D8", "#4A2C1A", "#D4A373"] },
+          { cat: "cafe", name: { ar: "كافيه فرنسي", en: "French café" }, colors: ["#5D4037", "#A1887F", "#EFEBE9", "#3E2723", "#BCAAA4"] },
+          { cat: "fashion", name: { ar: "أسود ذهبي", en: "Black & gold" }, colors: ["#0F0F0F", "#D4AF37", "#F5F5F5", "#6B7280", "#FFF8E7"] },
+          { cat: "fashion", name: { ar: "باستيل", en: "Pastel chic" }, colors: ["#FADADD", "#B5EAD7", "#C7CEEA", "#FFF1A8", "#FFDAC1"] },
+          { cat: "tech", name: { ar: "ذكاء اصطناعي", en: "AI vibes" }, colors: ["#6C5CE7", "#00CEC9", "#DFE6E9", "#2D3436", "#A29BFE"] },
+          { cat: "tech", name: { ar: "سحابة", en: "Cloud soft" }, colors: ["#0984E3", "#74B9FF", "#DFEFFF", "#2D3436", "#55EFC4"] },
+          { cat: "education", name: { ar: "مدرسة", en: "School day" }, colors: ["#E17055", "#FDCB6E", "#FFF3D6", "#2D3436", "#6C5CE7"] },
+          { cat: "education", name: { ar: "جامعة", en: "University" }, colors: ["#1B2A4A", "#F7B500", "#FFFFFF", "#5A6B8A", "#E8EDF3"] },
+          { cat: "beauty", name: { ar: "سبا زن", en: "Spa zen" }, colors: ["#B8A9C9", "#E8DFF0", "#F9F6FB", "#6B5B7A", "#D8B4C8"] },
+          { cat: "beauty", name: { ar: "مكياج", en: "Makeup glow" }, colors: ["#C2185B", "#F8BBD0", "#FFF0F3", "#4A1D2E", "#E1BEE7"] },
+          { cat: "realestate", name: { ar: "عقارات فاخرة", en: "Luxury realty" }, colors: ["#1F2937", "#C9A227", "#F9F5EC", "#6B7280", "#E5E7EB"] },
+          { cat: "realestate", name: { ar: "بيت دافئ", en: "Warm home" }, colors: ["#8B5E3C", "#D9B48F", "#F7EDE2", "#3E2723", "#A8B5A0"] },
+          { cat: "realestate", name: { ar: "مدينة حديثة", en: "Modern city" }, colors: ["#0F2A43", "#2E86AB", "#EAF2F8", "#6C757D", "#F2B705"] },
+          { cat: "realestate", name: { ar: "شقة عصرية", en: "Cozy flat" }, colors: ["#264653", "#2A9D8F", "#E9F5EC", "#F4A261", "#E76F51"] },
+          { cat: "automotive", name: { ar: "سيارات رياضية", en: "Sport cars" }, colors: ["#D90429", "#2B2D42", "#EDF2F4", "#8D99AE", "#EF233C"] },
+          { cat: "automotive", name: { ar: "وكالة سيارات", en: "Car dealer" }, colors: ["#0B1D33", "#1E88E5", "#E3F2FD", "#455A64", "#FFC107"] },
+          { cat: "automotive", name: { ar: "غسيل سيارات", en: "Car wash" }, colors: ["#0277BD", "#4FC3F7", "#E1F5FE", "#01579B", "#FFD600"] },
+          { cat: "automotive", name: { ar: "كلاسيك", en: "Classic auto" }, colors: ["#3E2723", "#8D6E63", "#D7CCC8", "#212121", "#C0A062"] },
+          { cat: "sports", name: { ar: "جيم", en: "Gym power" }, colors: ["#111111", "#FF3B30", "#F5F5F5", "#6B7280", "#FFD60A"] },
+          { cat: "sports", name: { ar: "يوغا", en: "Yoga calm" }, colors: ["#7D9B76", "#C5D5C0", "#F4F1EA", "#3E4A3D", "#D9A5B3"] },
+          { cat: "sports", name: { ar: "كرة قدم", en: "Football" }, colors: ["#0B6E4F", "#08AEEA", "#FFFFFF", "#F7B801", "#22223B"] },
+          { cat: "sports", name: { ar: "جري", en: "Running" }, colors: ["#FF6B35", "#004E89", "#F7F7F7", "#1A659E", "#EFEFD0"] },
+          { cat: "kids", name: { ar: "حضانة", en: "Nursery fun" }, colors: ["#FF6B9D", "#FFD93D", "#6BCB77", "#4D96FF", "#FFF6E5"] },
+          { cat: "kids", name: { ar: "ألعاب", en: "Toy store" }, colors: ["#FF595E", "#FFCA3A", "#8AC926", "#1982C4", "#6A4C93"] },
+          { cat: "kids", name: { ar: "مدرسة أطفال", en: "Kids school" }, colors: ["#FF8FA3", "#FFB703", "#8ECAE6", "#219EBC", "#FB8500"] },
+          { cat: "kids", name: { ar: "حلوى أطفال", en: "Candy kids" }, colors: ["#F72585", "#B5179E", "#7209B7", "#F9C74F", "#F1FAEE"] },
+          { cat: "luxury", name: { ar: "ذهب ومجوهرات", en: "Gold jewelry" }, colors: ["#0F0F0F", "#C6A15B", "#FAF3E3", "#6B7280", "#FFF8DC"] },
+          { cat: "luxury", name: { ar: "ساعات فاخرة", en: "Luxury watches" }, colors: ["#1A1A2E", "#C0C0C0", "#F5F5F5", "#B08D57", "#0F3460"] },
+          { cat: "luxury", name: { ar: "عطور", en: "Perfume" }, colors: ["#2D1B2E", "#C08497", "#F7E1D7", "#6D597A", "#E0AFA0"] },
+          { cat: "luxury", name: { ar: "فنادق فاخرة", en: "Luxury hotel" }, colors: ["#14213D", "#FCA311", "#FFFFFF", "#6C757D", "#E5E5E5"] },
+          { cat: "bakery", name: { ar: "مخبز", en: "Bakery" }, colors: ["#8B4513", "#D2691E", "#F5DEB3", "#FFF8DC", "#A0522D"] },
+          { cat: "bakery", name: { ar: "حلويات شرقية", en: "Oriental sweets" }, colors: ["#7B2D8B", "#E8B84B", "#FFF3D6", "#4A1942", "#C9A227"] },
+          { cat: "bakery", name: { ar: "كب كيك", en: "Cupcake" }, colors: ["#FF8FB1", "#FCE1E4", "#FFF6F0", "#7A4A5B", "#FFC2D1"] },
+          { cat: "bakery", name: { ar: "شوكولاتة", en: "Chocolate" }, colors: ["#3B2314", "#7B4B2A", "#C08A5C", "#F1E3D3", "#D4A373"] },
+          { cat: "travel", name: { ar: "شاطئ", en: "Beach holiday" }, colors: ["#0077B6", "#00B4D8", "#90E0EF", "#CAF0F8", "#FFD166"] },
+          { cat: "travel", name: { ar: "جبال", en: "Mountains" }, colors: ["#2D6A4F", "#40916C", "#B7E4C7", "#1B4332", "#F4F1DE"] },
+          { cat: "travel", name: { ar: "سفاري", en: "Safari" }, colors: ["#7F5539", "#B08968", "#EDE0D4", "#3E2723", "#DDB892"] },
+          { cat: "travel", name: { ar: "مدينة سياحية", en: "City tour" }, colors: ["#E63946", "#F1FAEE", "#A8DADC", "#457B9D", "#1D3557"] },
+          { cat: "nature", name: { ar: "عضوي", en: "Organic" }, colors: ["#386641", "#6A994E", "#A7C957", "#F2E8CF", "#BC4749"] },
+          { cat: "nature", name: { ar: "مزرعة", en: "Farm fresh" }, colors: ["#588157", "#A3B18A", "#DAD7CD", "#3A5A40", "#E9C46A"] },
+          { cat: "nature", name: { ar: "زهور", en: "Flowers" }, colors: ["#FFAFCC", "#FFC8DD", "#CDB4DB", "#BDE0FE", "#A2D2FF"] },
+          { cat: "nature", name: { ar: "غابة", en: "Forest" }, colors: ["#1B4332", "#2D6A4F", "#74C69D", "#D8F3DC", "#081C15"] }
         ];
         var libChips = document.getElementById("libChips");
         var libGrid = document.getElementById("libGrid");
@@ -719,10 +816,10 @@
         var toastTimer = null;
 
         var I18N = {
-          ar: { tagline: "ارمي أي صورة… وخد كل أكواد ألوانها في ثانية", dropTitle: "اسحب صورة وارميها هنا", dropText: "أو دوس الزر واختارها من جهازك — وهطلّع لك كل ألوانها بأكواد الهكس والنسب المئوية، واللون السائد في الصورة.", pickImage: "اختر صورة من جهازك", hint: "PNG · JPG · WebP · BMP · GIF — أو الصق صورة بـ", colorCount: "عدد الألوان", copyAll: "نسخ كل الأكواد", newImage: "صورة جديدة", distribution: "توزيع الألوان في الصورة", allColors: "كل الألوان — دوس على أي لون عشان تنسخ الكود", note: "الصورة بتتعالج على جهازك هنا في المتصفح، ومفيش أي صورة بتتبعت لأي مكان.", creditBy: "برمجة وتصميم المهندس جلال مسعد", whatsappTip: "تواصل عبر واتساب", themeLabel: "تبديل الوضع الداكن والنهاري", dropAria: "اختر صورة أو اسحبها هنا", tapToCopy: "دوس للنسخ", copiedCode: "اتنسخ الكود ", copiedAll: "اتنسخوا كل الأكواد ({n})", errNotImage: "الملف ده مش صورة. اختار ملف صورة (PNG أو JPG أو WebP…).", errEmpty: "الصورة دي فاضية أو مفيهاش ألوان قابلة للقراءة. جرّب صورة تانية.", errUnreadable: "معرفتش أقرا الصورة دي. جرّب صورة بصيغة PNG أو JPG.", pastedImage: "صورة ملصوقة", dimensions: "الأبعاد:", size: "الحجم:", dominant: "اللون السائد في الصورة", ofImage: "من الصورة", rankDominant: "السائد", copy: "انسخ", surpriseBtn: "اضغط مفاجأة", shadesTitle: "درجات اللون المختار", shadesNote: "دوس على أي لون في الشبكة عشان تشوف درجاته — ودوس على أي درجة عشان تنسخها.", downloadPng: "تحميل البالتة كصورة", historyTitle: "بالتاتك الأخيرة", historyEmpty: "لسه مفيش بالتات محفوظة — ارفع صورة وهتظهر هنا.", pngSaved: "اتحفظت البالتة كصورة", fromHistory: "بالتة من السجل", harmonyTitle: "تناسقات الألوان", harmonyHint: "اختار لون وطلّع التناسقات الجاهزة ليه — ودوس «استخدام» عشان تطبق أي تناسق على البالتة.", harmonyBase: "اللون الأساسي", schemeComp: "مكمّل", schemeAnalog: "متشابه", schemeTriad: "ثلاثي", schemeSplit: "منقسم مكمّل", schemeMono: "أحادي", useBtn: "استخدام", libraryTitle: "مكتبة بالتات جاهزة", libraryHint: "بالتات جاهزة حسب المجال — دوس على أي بالتة عشان تطبقها، ودوس على أي لون عشان تنسخه." },
-          en: { tagline: "Drop any image… and get all its color codes in a second", dropTitle: "Drag an image and drop it here", dropText: "Or press the button and choose one from your device — I'll show you all its colors with HEX codes and percentages, and the dominant color in the image.", pickImage: "Choose an image from your device", hint: "PNG · JPG · WebP · BMP · GIF — or paste an image with", colorCount: "Number of colors", copyAll: "Copy all codes", newImage: "New image", distribution: "Color distribution in the image", allColors: "All colors — tap any color to copy its code", note: "The image is processed on your device, right here in the browser, and no image is sent anywhere.", creditBy: "Programming and design by Eng. Galal Mosad", whatsappTip: "Contact via WhatsApp", themeLabel: "Switch dark / light mode", dropAria: "Choose an image or drag one here", tapToCopy: "Tap to copy", copiedCode: "Copied code ", copiedAll: "All codes copied ({n})", errNotImage: "This file is not an image. Choose an image file (PNG, JPG, WebP…).", errEmpty: "This image is empty or has no readable colors. Try another image.", errUnreadable: "I couldn't read this image. Try a PNG or JPG image.", pastedImage: "Pasted image", dimensions: "Dimensions:", size: "Size:", dominant: "Dominant color in the image", ofImage: "of the image", rankDominant: "Dominant", copy: "Copy", surpriseBtn: "Press for a surprise", shadesTitle: "Shades of the selected color", shadesNote: "Tap any color in the grid to see its shades — tap a shade to copy it.", downloadPng: "Download palette as image", historyTitle: "Your recent palettes", historyEmpty: "No palettes saved yet — upload an image and it will show up here.", pngSaved: "Palette saved as an image", fromHistory: "Palette from history", harmonyTitle: "Color harmonies", harmonyHint: "Pick a color and get ready-made harmonies — tap “Use” to apply any harmony to the palette.", harmonyBase: "Base color", schemeComp: "Complementary", schemeAnalog: "Analogous", schemeTriad: "Triadic", schemeSplit: "Split complementary", schemeMono: "Monochromatic", useBtn: "Use", libraryTitle: "Ready-made palette library", libraryHint: "Ready palettes by field — tap any palette to apply it, tap any color to copy it." },
-          fr: { tagline: "Déposez une image… et obtenez tous ses codes couleur en une seconde", dropTitle: "Glissez une image et déposez-la ici", dropText: "Ou appuyez sur le bouton et choisissez-en une sur votre appareil — je vous montrerai toutes ses couleurs avec les codes HEX et les pourcentages, ainsi que la couleur dominante de l'image.", pickImage: "Choisissez une image sur votre appareil", hint: "PNG · JPG · WebP · BMP · GIF — ou collez une image avec", colorCount: "Nombre de couleurs", copyAll: "Copier tous les codes", newImage: "Nouvelle image", distribution: "Répartition des couleurs dans l'image", allColors: "Toutes les couleurs — touchez une couleur pour copier son code", note: "L'image est traitée sur votre appareil, ici dans le navigateur, et aucune image n'est envoyée ailleurs.", creditBy: "Programmation et design par l'ingénieur Galal Mosad", whatsappTip: "Contacter via WhatsApp", themeLabel: "Basculer entre le mode sombre et clair", dropAria: "Choisissez une image ou glissez-en une ici", tapToCopy: "Touchez pour copier", copiedCode: "Code copié ", copiedAll: "Tous les codes ont été copiés ({n})", errNotImage: "Ce fichier n'est pas une image. Choisissez un fichier image (PNG, JPG, WebP…).", errEmpty: "Cette image est vide ou ne contient aucune couleur lisible. Essayez une autre image.", errUnreadable: "Impossible de lire cette image. Essayez une image PNG ou JPG.", pastedImage: "Image collée", dimensions: "Dimensions :", size: "Taille :", dominant: "Couleur dominante de l'image", ofImage: "de l'image", rankDominant: "Dominante", copy: "Copier", surpriseBtn: "Appuyez pour une surprise", shadesTitle: "Nuances de la couleur sélectionnée", shadesNote: "Touchez une couleur de la grille pour voir ses nuances — touchez une nuance pour la copier.", downloadPng: "Télécharger la palette en image", historyTitle: "Vos palettes récentes", historyEmpty: "Aucune palette enregistrée — importez une image et elle apparaîtra ici.", pngSaved: "Palette enregistrée en image", fromHistory: "Palette de l'historique", harmonyTitle: "Harmonies de couleurs", harmonyHint: "Choisissez une couleur et obtenez des harmonies prêtes — touchez « Utiliser » pour appliquer une harmonie à la palette.", harmonyBase: "Couleur de base", schemeComp: "Complémentaire", schemeAnalog: "Analogue", schemeTriad: "Triadique", schemeSplit: "Complémentaire divisée", schemeMono: "Monochromatique", useBtn: "Utiliser", libraryTitle: "Bibliothèque de palettes prêtes", libraryHint: "Palettes prêtes par domaine — touchez une palette pour l'appliquer, touchez une couleur pour la copier." },
-          zh: { tagline: "拖入任意图片…一秒获取所有颜色代码", dropTitle: "将图片拖放到这里", dropText: "或点击按钮从设备中选择一张图片——我会显示它的所有颜色、HEX 代码和百分比，以及图片中的主色。", pickImage: "从设备中选择图片", hint: "PNG · JPG · WebP · BMP · GIF——或按", colorCount: "颜色数量", copyAll: "复制所有代码", newImage: "新图片", distribution: "图片颜色分布", allColors: "所有颜色——点击任意颜色复制代码", note: "图片直接在浏览器中本地处理，不会发送到任何地方。", creditBy: "由工程师 Galal Mosad 编程与设计", whatsappTip: "通过 WhatsApp 联系", themeLabel: "切换深色 / 浅色模式", dropAria: "选择图片或将图片拖到这里", tapToCopy: "点击复制", copiedCode: "已复制代码 ", copiedAll: "已复制所有代码（{n}）", errNotImage: "该文件不是图片。请选择图片文件（PNG、JPG、WebP…）。", errEmpty: "该图片为空或没有可读取的颜色。请尝试另一张图片。", errUnreadable: "无法读取该图片。请尝试 PNG 或 JPG 图片。", pastedImage: "粘贴的图片", dimensions: "尺寸：", size: "大小：", dominant: "图片主色", ofImage: "图片占比", rankDominant: "主色", copy: "复制", surpriseBtn: "点击惊喜", shadesTitle: "所选颜色的深浅", shadesNote: "点击网格中的任意颜色查看其深浅——点击某个色块即可复制。", downloadPng: "下载调色板图片", historyTitle: "最近的调色板", historyEmpty: "还没有保存的调色板——上传图片后会显示在这里。", pngSaved: "调色板已保存为图片", fromHistory: "历史调色板", harmonyTitle: "色彩搭配", harmonyHint: "选一种颜色，即可获得现成的搭配方案——点击“使用”可将任意搭配应用到调色板。", harmonyBase: "基础颜色", schemeComp: "互补色", schemeAnalog: "类似色", schemeTriad: "三色", schemeSplit: "分裂互补色", schemeMono: "单色", useBtn: "使用", libraryTitle: "现成调色板库", libraryHint: "按行业分类的现成调色板——点击任意调色板即可应用，点击任意颜色即可复制。" }
+          ar: { tagline: "ارمي أي صورة… وخد كل أكواد ألوانها في ثانية", dropTitle: "اسحب صورة وارميها هنا", dropText: "أو دوس الزر واختارها من جهازك — وهطلّع لك كل ألوانها بأكواد الهكس والنسب المئوية، واللون السائد في الصورة.", pickImage: "اختر صورة من جهازك", hint: "PNG · JPG · WebP · BMP · GIF — أو الصق صورة بـ", colorCount: "عدد الألوان", copyAll: "نسخ كل الأكواد", newImage: "صورة جديدة", distribution: "توزيع الألوان في الصورة", allColors: "كل الألوان — دوس على أي لون عشان تنسخ الكود", note: "الصورة بتتعالج على جهازك هنا في المتصفح، ومفيش أي صورة بتتبعت لأي مكان.", creditBy: "برمجة وتصميم المهندس جلال مسعد", whatsappTip: "تواصل عبر واتساب", themeLabel: "تبديل الوضع الداكن والنهاري", dropAria: "اختر صورة أو اسحبها هنا", tapToCopy: "دوس للنسخ", copiedCode: "اتنسخ الكود ", copiedAll: "اتنسخوا كل الأكواد ({n})", errNotImage: "الملف ده مش صورة. اختار ملف صورة (PNG أو JPG أو WebP…).", errEmpty: "الصورة دي فاضية أو مفيهاش ألوان قابلة للقراءة. جرّب صورة تانية.", errUnreadable: "معرفتش أقرا الصورة دي. جرّب صورة بصيغة PNG أو JPG.", pastedImage: "صورة ملصوقة", dimensions: "الأبعاد:", size: "الحجم:", dominant: "اللون السائد في الصورة", ofImage: "من الصورة", rankDominant: "السائد", copy: "انسخ", surpriseBtn: "اضغط مفاجأة", shadesTitle: "درجات اللون المختار", shadesNote: "دوس على أي لون في الشبكة عشان تشوف درجاته — ودوس على أي درجة عشان تنسخها.", downloadPng: "تحميل البالتة كصورة", historyTitle: "بالتاتك الأخيرة", historyEmpty: "لسه مفيش بالتات محفوظة — ارفع صورة وهتظهر هنا.", pngSaved: "اتحفظت البالتة كصورة", fromHistory: "بالتة من السجل", harmonyTitle: "تناسقات الألوان", harmonyHint: "اختار لون وطلّع التناسقات الجاهزة ليه — ودوس «استخدام» عشان تطبق أي تناسق على البالتة.", harmonyBase: "اللون الأساسي", schemeComp: "مكمّل", schemeAnalog: "متشابه", schemeTriad: "ثلاثي", schemeSplit: "منقسم مكمّل", schemeMono: "أحادي", useBtn: "استخدام", libraryTitle: "مكتبة بالتات جاهزة", libraryHint: "بالتات جاهزة حسب المجال — دوس على أي بالتة عشان تطبقها، ودوس على أي لون عشان تنسخه.", menuTools: "أدوات أخرى", menuHome: "الرئيسية", menuHomeDesc: "استخراج الألوان من صورة", menuLibrary: "مكتبة البالتات", menuLibraryDesc: "بالتات جاهزة حسب المجال", menuHarmony: "مولد التناسقات", menuHarmonyDesc: "تناسقات من لون واحد" },
+          en: { tagline: "Drop any image… and get all its color codes in a second", dropTitle: "Drag an image and drop it here", dropText: "Or press the button and choose one from your device — I'll show you all its colors with HEX codes and percentages, and the dominant color in the image.", pickImage: "Choose an image from your device", hint: "PNG · JPG · WebP · BMP · GIF — or paste an image with", colorCount: "Number of colors", copyAll: "Copy all codes", newImage: "New image", distribution: "Color distribution in the image", allColors: "All colors — tap any color to copy its code", note: "The image is processed on your device, right here in the browser, and no image is sent anywhere.", creditBy: "Programming and design by Eng. Galal Mosad", whatsappTip: "Contact via WhatsApp", themeLabel: "Switch dark / light mode", dropAria: "Choose an image or drag one here", tapToCopy: "Tap to copy", copiedCode: "Copied code ", copiedAll: "All codes copied ({n})", errNotImage: "This file is not an image. Choose an image file (PNG, JPG, WebP…).", errEmpty: "This image is empty or has no readable colors. Try another image.", errUnreadable: "I couldn't read this image. Try a PNG or JPG image.", pastedImage: "Pasted image", dimensions: "Dimensions:", size: "Size:", dominant: "Dominant color in the image", ofImage: "of the image", rankDominant: "Dominant", copy: "Copy", surpriseBtn: "Press for a surprise", shadesTitle: "Shades of the selected color", shadesNote: "Tap any color in the grid to see its shades — tap a shade to copy it.", downloadPng: "Download palette as image", historyTitle: "Your recent palettes", historyEmpty: "No palettes saved yet — upload an image and it will show up here.", pngSaved: "Palette saved as an image", fromHistory: "Palette from history", harmonyTitle: "Color harmonies", harmonyHint: "Pick a color and get ready-made harmonies — tap “Use” to apply any harmony to the palette.", harmonyBase: "Base color", schemeComp: "Complementary", schemeAnalog: "Analogous", schemeTriad: "Triadic", schemeSplit: "Split complementary", schemeMono: "Monochromatic", useBtn: "Use", libraryTitle: "Ready-made palette library", libraryHint: "Ready palettes by field — tap any palette to apply it, tap any color to copy it.", menuTools: "More tools", menuHome: "Home", menuHomeDesc: "Extract colors from an image", menuLibrary: "Palette library", menuLibraryDesc: "Ready palettes by field", menuHarmony: "Harmony generator", menuHarmonyDesc: "Harmonies from one color" },
+          fr: { tagline: "Déposez une image… et obtenez tous ses codes couleur en une seconde", dropTitle: "Glissez une image et déposez-la ici", dropText: "Ou appuyez sur le bouton et choisissez-en une sur votre appareil — je vous montrerai toutes ses couleurs avec les codes HEX et les pourcentages, ainsi que la couleur dominante de l'image.", pickImage: "Choisissez une image sur votre appareil", hint: "PNG · JPG · WebP · BMP · GIF — ou collez une image avec", colorCount: "Nombre de couleurs", copyAll: "Copier tous les codes", newImage: "Nouvelle image", distribution: "Répartition des couleurs dans l'image", allColors: "Toutes les couleurs — touchez une couleur pour copier son code", note: "L'image est traitée sur votre appareil, ici dans le navigateur, et aucune image n'est envoyée ailleurs.", creditBy: "Programmation et design par l'ingénieur Galal Mosad", whatsappTip: "Contacter via WhatsApp", themeLabel: "Basculer entre le mode sombre et clair", dropAria: "Choisissez une image ou glissez-en une ici", tapToCopy: "Touchez pour copier", copiedCode: "Code copié ", copiedAll: "Tous les codes ont été copiés ({n})", errNotImage: "Ce fichier n'est pas une image. Choisissez un fichier image (PNG, JPG, WebP…).", errEmpty: "Cette image est vide ou ne contient aucune couleur lisible. Essayez une autre image.", errUnreadable: "Impossible de lire cette image. Essayez une image PNG ou JPG.", pastedImage: "Image collée", dimensions: "Dimensions :", size: "Taille :", dominant: "Couleur dominante de l'image", ofImage: "de l'image", rankDominant: "Dominante", copy: "Copier", surpriseBtn: "Appuyez pour une surprise", shadesTitle: "Nuances de la couleur sélectionnée", shadesNote: "Touchez une couleur de la grille pour voir ses nuances — touchez une nuance pour la copier.", downloadPng: "Télécharger la palette en image", historyTitle: "Vos palettes récentes", historyEmpty: "Aucune palette enregistrée — importez une image et elle apparaîtra ici.", pngSaved: "Palette enregistrée en image", fromHistory: "Palette de l'historique", harmonyTitle: "Harmonies de couleurs", harmonyHint: "Choisissez une couleur et obtenez des harmonies prêtes — touchez « Utiliser » pour appliquer une harmonie à la palette.", harmonyBase: "Couleur de base", schemeComp: "Complémentaire", schemeAnalog: "Analogue", schemeTriad: "Triadique", schemeSplit: "Complémentaire divisée", schemeMono: "Monochromatique", useBtn: "Utiliser", libraryTitle: "Bibliothèque de palettes prêtes", libraryHint: "Palettes prêtes par domaine — touchez une palette pour l'appliquer, touchez une couleur pour la copier.", menuTools: "Autres outils", menuHome: "Accueil", menuHomeDesc: "Extraire les couleurs d'une image", menuLibrary: "Bibliothèque de palettes", menuLibraryDesc: "Palettes prêtes par domaine", menuHarmony: "Générateur d'harmonies", menuHarmonyDesc: "Harmonies à partir d'une couleur" },
+          zh: { tagline: "拖入任意图片…一秒获取所有颜色代码", dropTitle: "将图片拖放到这里", dropText: "或点击按钮从设备中选择一张图片——我会显示它的所有颜色、HEX 代码和百分比，以及图片中的主色。", pickImage: "从设备中选择图片", hint: "PNG · JPG · WebP · BMP · GIF——或按", colorCount: "颜色数量", copyAll: "复制所有代码", newImage: "新图片", distribution: "图片颜色分布", allColors: "所有颜色——点击任意颜色复制代码", note: "图片直接在浏览器中本地处理，不会发送到任何地方。", creditBy: "由工程师 Galal Mosad 编程与设计", whatsappTip: "通过 WhatsApp 联系", themeLabel: "切换深色 / 浅色模式", dropAria: "选择图片或将图片拖到这里", tapToCopy: "点击复制", copiedCode: "已复制代码 ", copiedAll: "已复制所有代码（{n}）", errNotImage: "该文件不是图片。请选择图片文件（PNG、JPG、WebP…）。", errEmpty: "该图片为空或没有可读取的颜色。请尝试另一张图片。", errUnreadable: "无法读取该图片。请尝试 PNG 或 JPG 图片。", pastedImage: "粘贴的图片", dimensions: "尺寸：", size: "大小：", dominant: "图片主色", ofImage: "图片占比", rankDominant: "主色", copy: "复制", surpriseBtn: "点击惊喜", shadesTitle: "所选颜色的深浅", shadesNote: "点击网格中的任意颜色查看其深浅——点击某个色块即可复制。", downloadPng: "下载调色板图片", historyTitle: "最近的调色板", historyEmpty: "还没有保存的调色板——上传图片后会显示在这里。", pngSaved: "调色板已保存为图片", fromHistory: "历史调色板", harmonyTitle: "色彩搭配", harmonyHint: "选一种颜色，即可获得现成的搭配方案——点击“使用”可将任意搭配应用到调色板。", harmonyBase: "基础颜色", schemeComp: "互补色", schemeAnalog: "类似色", schemeTriad: "三色", schemeSplit: "分裂互补色", schemeMono: "单色", useBtn: "使用", libraryTitle: "现成调色板库", libraryHint: "按行业分类的现成调色板——点击任意调色板即可应用，点击任意颜色即可复制。", menuTools: "更多工具", menuHome: "首页", menuHomeDesc: "从图片提取颜色", menuLibrary: "调色板库", menuLibraryDesc: "按行业分类的现成调色板", menuHarmony: "色彩搭配生成器", menuHarmonyDesc: "从一种颜色生成搭配" }
         };
         var currentLang = "ar";
         function t(key) { var d = I18N[currentLang] || I18N.ar; return d[key] || I18N.ar[key] || key; }
@@ -1133,6 +1230,24 @@
         renderHistory();
         renderHarmonies();
         renderLibrary();
+
+        /* ---------- views + drawer menu ---------- */
+        var drawer = document.getElementById("drawer");
+        var drawerOverlay = document.getElementById("drawerOverlay");
+        function openDrawer() { drawer.classList.add("open"); drawerOverlay.classList.add("show"); }
+        function closeDrawer() { drawer.classList.remove("open"); drawerOverlay.classList.remove("show"); }
+        function showView(name) {
+          document.querySelectorAll(".view").forEach(function (v) { v.classList.toggle("active", v.id === "view-" + name); });
+          document.querySelectorAll(".drawer-item").forEach(function (item) { item.classList.toggle("active", item.getAttribute("data-view") === name); });
+          closeDrawer();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+        document.getElementById("menuBtn").addEventListener("click", openDrawer);
+        document.getElementById("drawerClose").addEventListener("click", closeDrawer);
+        drawerOverlay.addEventListener("click", closeDrawer);
+        document.querySelectorAll(".drawer-item").forEach(function (item) {
+          item.addEventListener("click", function () { showView(item.getAttribute("data-view")); });
+        });
 
         var surpriseBtn = document.getElementById("surpriseBtn");
         var surpriseOverlay = document.getElementById("surpriseOverlay");
