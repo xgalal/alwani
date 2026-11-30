@@ -637,6 +637,8 @@
             return { r: c.r, g: c.g, b: c.b, hex: hex, pct: 100 / hexes.length };
           });
           countBadge.textContent = palette.length;
+          harmonyBase.value = hexes[0];
+          renderHarmonies();
           results.classList.add("show");
           render();
           results.scrollIntoView({ behavior: "smooth", block: "start" });
