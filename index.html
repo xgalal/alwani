@@ -266,23 +266,17 @@
       .gradient-preview { background-size: 200% 200%; animation: gradShift 7s ease-in-out infinite alternate; }
       @keyframes gradShift { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 
-      /* ===== Elegant refresh: sections, shades, contrast, history ===== */
-      .prop-wrap h3, .grid-wrap h3, .gradient-wrap h3, .shades-wrap h3, .contrast-wrap h3, .history-wrap h3 { display: flex; align-items: center; gap: 8px; }
-      .prop-wrap h3::before, .grid-wrap h3::before, .gradient-wrap h3::before, .shades-wrap h3::before, .contrast-wrap h3::before, .history-wrap h3::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--rainbow); flex: none; }
+      /* ===== Elegant refresh: sections, shades, history ===== */
+      .prop-wrap h3, .grid-wrap h3, .gradient-wrap h3, .shades-wrap h3, .history-wrap h3 { display: flex; align-items: center; gap: 8px; }
+      .prop-wrap h3::before, .grid-wrap h3::before, .gradient-wrap h3::before, .shades-wrap h3::before, .history-wrap h3::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--rainbow); flex: none; }
       .swatch:hover { transform: translateY(-4px) scale(1.01); box-shadow: 0 14px 30px rgba(0,0,0,.30); }
-      .shades-wrap, .contrast-wrap, .history-wrap { margin-top: 22px; }
-      .shades-wrap h3, .contrast-wrap h3, .history-wrap h3 { margin: 0 0 10px; font-size: 1.05rem; font-weight: 800; }
+      .shades-wrap, .history-wrap { margin-top: 22px; }
+      .shades-wrap h3, .history-wrap h3 { margin: 0 0 10px; font-size: 1.05rem; font-weight: 800; }
       .shades { display: flex; height: 54px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
       .shades button { flex: 1; border: 0; cursor: pointer; padding: 0; min-height: 0; min-width: 0; transition: filter .12s, flex .25s var(--spring); }
       .shades button:hover { filter: brightness(1.15); flex: 1.6; }
       .shades-note { margin-top: 8px; font-size: .85rem; color: var(--muted); font-weight: 600; }
       .export-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-      .contrast-grid { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
-      .contrast-grid select { font: inherit; font-weight: 700; color: var(--text); background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; cursor: pointer; max-width: 160px; }
-      .contrast-result { font-weight: 800; }
-      .contrast-result .badge { display: inline-block; background: var(--accent); color: #06231c; border-radius: 99px; padding: 2px 10px; font-size: .8rem; margin-inline-start: 6px; }
-      .contrast-result .badge.fail { background: #e84e4e; color: #fff; }
-      .contrast-preview { margin-top: 12px; border-radius: 12px; padding: 14px 16px; font-weight: 800; border: 1px solid var(--line); }
       .history-strip { display: flex; gap: 10px; flex-wrap: wrap; }
       .history-item { display: flex; height: 40px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); cursor: pointer; padding: 0; background: none; transition: transform .12s; }
       .history-item:hover { transform: translateY(-2px); }
@@ -389,17 +383,6 @@
                 <button class="btn ghost" id="copyCssBtn" type="button"><span data-i18n="copyCssVars">نسخ كمتغيرات CSS</span></button>
               </div>
 
-              <div class="contrast-wrap">
-                <h3 data-i18n="contrastTitle">فحص التباين بين لونين</h3>
-                <div class="contrast-grid">
-                  <select id="contrastA" aria-label="اللون الأول"></select>
-                  <span data-i18n="versus">مقابل</span>
-                  <select id="contrastB" aria-label="اللون الثاني"></select>
-                  <span class="contrast-result" id="contrastResult"></span>
-                </div>
-                <div class="contrast-preview" id="contrastPreview"><span data-i18n="contrastPreviewText">نص تجريبي — شوف وضوحه على الخلفية المختارة</span></div>
-              </div>
-
               <div class="history-wrap">
                 <h3 data-i18n="historyTitle">بالتاتك الأخيرة</h3>
                 <div class="history-strip" id="historyStrip"></div>
@@ -465,13 +448,9 @@
           gradientCode.textContent = gradientCss();
         }
 
-        /* ---------- shades, contrast, export, history ---------- */
+        /* ---------- shades, export, history ---------- */
         var shadesBar = document.getElementById("shadesBar");
         var shadesHex = document.getElementById("shadesHex");
-        var contrastA = document.getElementById("contrastA");
-        var contrastB = document.getElementById("contrastB");
-        var contrastResult = document.getElementById("contrastResult");
-        var contrastPreview = document.getElementById("contrastPreview");
         var historyStrip = document.getElementById("historyStrip");
         var selectedShadeHex = null;
 
@@ -504,30 +483,6 @@
           }
         }
         function selectShade(hex) { renderShades(hex); }
-        function populateContrast() {
-          if (!palette.length) return;
-          var prevA = contrastA.value, prevB = contrastB.value;
-          contrastA.innerHTML = ""; contrastB.innerHTML = "";
-          palette.forEach(function (c) {
-            var o1 = document.createElement("option"); o1.value = c.hex; o1.textContent = c.hex; contrastA.appendChild(o1);
-            var o2 = document.createElement("option"); o2.value = c.hex; o2.textContent = c.hex; contrastB.appendChild(o2);
-          });
-          contrastA.value = palette.some(function (c) { return c.hex === prevA; }) ? prevA : palette[0].hex;
-          contrastB.value = palette.some(function (c) { return c.hex === prevB; }) ? prevB : (palette[1] ? palette[1].hex : palette[0].hex);
-          updateContrast();
-        }
-        function updateContrast() {
-          if (!palette.length) return;
-          function find(h) { for (var i = 0; i < palette.length; i++) if (palette[i].hex === h) return palette[i]; return palette[0]; }
-          var a = find(contrastA.value), b = find(contrastB.value);
-          var l1 = luminance(a.r, a.g, a.b), l2 = luminance(b.r, b.g, b.b);
-          var ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-          var label = ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : ratio >= 3 ? "AA Large" : "Fail";
-          var ok = ratio >= 4.5;
-          contrastResult.innerHTML = "Ratio " + ratio.toFixed(1) + " : 1" + "<span class='badge" + (ok ? "" : " fail") + "'>" + label + "</span>";
-          contrastPreview.style.background = a.hex;
-          contrastPreview.style.color = b.hex;
-        }
         function loadHistory() {
           try { return JSON.parse(localStorage.getItem("alwani-history") || "[]"); } catch (e) { return []; }
         }
@@ -616,10 +571,10 @@
         var toastTimer = null;
 
         var I18N = {
-          ar: { tagline: "ارمي أي صورة… وخد كل أكواد ألوانها في ثانية", dropTitle: "اسحب صورة وارميها هنا", dropText: "أو دوس الزر واختارها من جهازك — وهطلّع لك كل ألوانها بأكواد الهكس والنسب المئوية، واللون السائد في الصورة.", pickImage: "اختر صورة من جهازك", hint: "PNG · JPG · WebP · BMP · GIF — أو الصق صورة بـ", colorCount: "عدد الألوان", copyAll: "نسخ كل الأكواد", newImage: "صورة جديدة", distribution: "توزيع الألوان في الصورة", allColors: "كل الألوان — دوس على أي لون عشان تنسخ الكود", note: "الصورة بتتعالج على جهازك هنا في المتصفح، ومفيش أي صورة بتتبعت لأي مكان.", creditBy: "برمجة وتصميم المهندس جلال مسعد", whatsappTip: "تواصل عبر واتساب", themeLabel: "تبديل الوضع الداكن والنهاري", dropAria: "اختر صورة أو اسحبها هنا", tapToCopy: "دوس للنسخ", copiedCode: "اتنسخ الكود ", copiedAll: "اتنسخوا كل الأكواد ({n})", errNotImage: "الملف ده مش صورة. اختار ملف صورة (PNG أو JPG أو WebP…).", errEmpty: "الصورة دي فاضية أو مفيهاش ألوان قابلة للقراءة. جرّب صورة تانية.", errUnreadable: "معرفتش أقرا الصورة دي. جرّب صورة بصيغة PNG أو JPG.", pastedImage: "صورة ملصوقة", dimensions: "الأبعاد:", size: "الحجم:", dominant: "اللون السائد في الصورة", ofImage: "من الصورة", rankDominant: "السائد", copy: "انسخ", gradientTitle: "تدرج لوني من البالتة", gradientHorizontal: "أفقي", gradientVertical: "عمودي", gradientDiagonal: "قطري", copyGradient: "نسخ كود التدرج", gradientCopied: "اتنسخ كود التدرج", surpriseBtn: "اضغط مفاجأة", shadesTitle: "درجات اللون المختار", shadesNote: "دوس على أي لون في الشبكة عشان تشوف درجاته — ودوس على أي درجة عشان تنسخها.", downloadPng: "تحميل البالتة كصورة", copyCssVars: "نسخ كمتغيرات CSS", contrastTitle: "فحص التباين بين لونين", versus: "مقابل", contrastPreviewText: "نص تجريبي — شوف وضوحه على الخلفية المختارة", historyTitle: "بالتاتك الأخيرة", historyEmpty: "لسه مفيش بالتات محفوظة — ارفع صورة وهتظهر هنا.", copiedCss: "اتنسخت متغيرات CSS", pngSaved: "اتحفظت البالتة كصورة", fromHistory: "بالتة من السجل" },
-          en: { tagline: "Drop any image… and get all its color codes in a second", dropTitle: "Drag an image and drop it here", dropText: "Or press the button and choose one from your device — I'll show you all its colors with HEX codes and percentages, and the dominant color in the image.", pickImage: "Choose an image from your device", hint: "PNG · JPG · WebP · BMP · GIF — or paste an image with", colorCount: "Number of colors", copyAll: "Copy all codes", newImage: "New image", distribution: "Color distribution in the image", allColors: "All colors — tap any color to copy its code", note: "The image is processed on your device, right here in the browser, and no image is sent anywhere.", creditBy: "Programming and design by Eng. Galal Mosad", whatsappTip: "Contact via WhatsApp", themeLabel: "Switch dark / light mode", dropAria: "Choose an image or drag one here", tapToCopy: "Tap to copy", copiedCode: "Copied code ", copiedAll: "All codes copied ({n})", errNotImage: "This file is not an image. Choose an image file (PNG, JPG, WebP…).", errEmpty: "This image is empty or has no readable colors. Try another image.", errUnreadable: "I couldn't read this image. Try a PNG or JPG image.", pastedImage: "Pasted image", dimensions: "Dimensions:", size: "Size:", dominant: "Dominant color in the image", ofImage: "of the image", rankDominant: "Dominant", copy: "Copy", gradientTitle: "Gradient from the palette", gradientHorizontal: "Horizontal", gradientVertical: "Vertical", gradientDiagonal: "Diagonal", copyGradient: "Copy gradient code", gradientCopied: "Gradient code copied", surpriseBtn: "Press for a surprise", shadesTitle: "Shades of the selected color", shadesNote: "Tap any color in the grid to see its shades — tap a shade to copy it.", downloadPng: "Download palette as image", copyCssVars: "Copy as CSS variables", contrastTitle: "Contrast check between two colors", versus: "vs", contrastPreviewText: "Sample text — see how it reads on the chosen background", historyTitle: "Your recent palettes", historyEmpty: "No palettes saved yet — upload an image and it will show up here.", copiedCss: "CSS variables copied", pngSaved: "Palette saved as an image", fromHistory: "Palette from history" },
-          fr: { tagline: "Déposez une image… et obtenez tous ses codes couleur en une seconde", dropTitle: "Glissez une image et déposez-la ici", dropText: "Ou appuyez sur le bouton et choisissez-en une sur votre appareil — je vous montrerai toutes ses couleurs avec les codes HEX et les pourcentages, ainsi que la couleur dominante de l'image.", pickImage: "Choisissez une image sur votre appareil", hint: "PNG · JPG · WebP · BMP · GIF — ou collez une image avec", colorCount: "Nombre de couleurs", copyAll: "Copier tous les codes", newImage: "Nouvelle image", distribution: "Répartition des couleurs dans l'image", allColors: "Toutes les couleurs — touchez une couleur pour copier son code", note: "L'image est traitée sur votre appareil, ici dans le navigateur, et aucune image n'est envoyée ailleurs.", creditBy: "Programmation et design par l'ingénieur Galal Mosad", whatsappTip: "Contacter via WhatsApp", themeLabel: "Basculer entre le mode sombre et clair", dropAria: "Choisissez une image ou glissez-en une ici", tapToCopy: "Touchez pour copier", copiedCode: "Code copié ", copiedAll: "Tous les codes ont été copiés ({n})", errNotImage: "Ce fichier n'est pas une image. Choisissez un fichier image (PNG, JPG, WebP…).", errEmpty: "Cette image est vide ou ne contient aucune couleur lisible. Essayez une autre image.", errUnreadable: "Impossible de lire cette image. Essayez une image PNG ou JPG.", pastedImage: "Image collée", dimensions: "Dimensions :", size: "Taille :", dominant: "Couleur dominante de l'image", ofImage: "de l'image", rankDominant: "Dominante", copy: "Copier", gradientTitle: "Dégradé à partir de la palette", gradientHorizontal: "Horizontal", gradientVertical: "Vertical", gradientDiagonal: "Diagonal", copyGradient: "Copier le code du dégradé", gradientCopied: "Code du dégradé copié", surpriseBtn: "Appuyez pour une surprise", shadesTitle: "Nuances de la couleur sélectionnée", shadesNote: "Touchez une couleur de la grille pour voir ses nuances — touchez une nuance pour la copier.", downloadPng: "Télécharger la palette en image", copyCssVars: "Copier en variables CSS", contrastTitle: "Vérifier le contraste entre deux couleurs", versus: "contre", contrastPreviewText: "Texte d'exemple — voyez comme il se lit sur le fond choisi", historyTitle: "Vos palettes récentes", historyEmpty: "Aucune palette enregistrée — importez une image et elle apparaîtra ici.", copiedCss: "Variables CSS copiées", pngSaved: "Palette enregistrée en image", fromHistory: "Palette de l'historique" },
-          zh: { tagline: "拖入任意图片…一秒获取所有颜色代码", dropTitle: "将图片拖放到这里", dropText: "或点击按钮从设备中选择一张图片——我会显示它的所有颜色、HEX 代码和百分比，以及图片中的主色。", pickImage: "从设备中选择图片", hint: "PNG · JPG · WebP · BMP · GIF——或按", colorCount: "颜色数量", copyAll: "复制所有代码", newImage: "新图片", distribution: "图片颜色分布", allColors: "所有颜色——点击任意颜色复制代码", note: "图片直接在浏览器中本地处理，不会发送到任何地方。", creditBy: "由工程师 Galal Mosad 编程与设计", whatsappTip: "通过 WhatsApp 联系", themeLabel: "切换深色 / 浅色模式", dropAria: "选择图片或将图片拖到这里", tapToCopy: "点击复制", copiedCode: "已复制代码 ", copiedAll: "已复制所有代码（{n}）", errNotImage: "该文件不是图片。请选择图片文件（PNG、JPG、WebP…）。", errEmpty: "该图片为空或没有可读取的颜色。请尝试另一张图片。", errUnreadable: "无法读取该图片。请尝试 PNG 或 JPG 图片。", pastedImage: "粘贴的图片", dimensions: "尺寸：", size: "大小：", dominant: "图片主色", ofImage: "图片占比", rankDominant: "主色", copy: "复制", gradientTitle: "从调色板生成渐变", gradientHorizontal: "水平", gradientVertical: "垂直", gradientDiagonal: "对角", copyGradient: "复制渐变代码", gradientCopied: "已复制渐变代码", surpriseBtn: "点击惊喜", shadesTitle: "所选颜色的深浅", shadesNote: "点击网格中的任意颜色查看其深浅——点击某个色块即可复制。", downloadPng: "下载调色板图片", copyCssVars: "复制为 CSS 变量", contrastTitle: "检查两种颜色的对比度", versus: "对比", contrastPreviewText: "示例文字——看看它在所选背景上的效果", historyTitle: "最近的调色板", historyEmpty: "还没有保存的调色板——上传图片后会显示在这里。", copiedCss: "已复制 CSS 变量", pngSaved: "调色板已保存为图片", fromHistory: "历史调色板" }
+          ar: { tagline: "ارمي أي صورة… وخد كل أكواد ألوانها في ثانية", dropTitle: "اسحب صورة وارميها هنا", dropText: "أو دوس الزر واختارها من جهازك — وهطلّع لك كل ألوانها بأكواد الهكس والنسب المئوية، واللون السائد في الصورة.", pickImage: "اختر صورة من جهازك", hint: "PNG · JPG · WebP · BMP · GIF — أو الصق صورة بـ", colorCount: "عدد الألوان", copyAll: "نسخ كل الأكواد", newImage: "صورة جديدة", distribution: "توزيع الألوان في الصورة", allColors: "كل الألوان — دوس على أي لون عشان تنسخ الكود", note: "الصورة بتتعالج على جهازك هنا في المتصفح، ومفيش أي صورة بتتبعت لأي مكان.", creditBy: "برمجة وتصميم المهندس جلال مسعد", whatsappTip: "تواصل عبر واتساب", themeLabel: "تبديل الوضع الداكن والنهاري", dropAria: "اختر صورة أو اسحبها هنا", tapToCopy: "دوس للنسخ", copiedCode: "اتنسخ الكود ", copiedAll: "اتنسخوا كل الأكواد ({n})", errNotImage: "الملف ده مش صورة. اختار ملف صورة (PNG أو JPG أو WebP…).", errEmpty: "الصورة دي فاضية أو مفيهاش ألوان قابلة للقراءة. جرّب صورة تانية.", errUnreadable: "معرفتش أقرا الصورة دي. جرّب صورة بصيغة PNG أو JPG.", pastedImage: "صورة ملصوقة", dimensions: "الأبعاد:", size: "الحجم:", dominant: "اللون السائد في الصورة", ofImage: "من الصورة", rankDominant: "السائد", copy: "انسخ", gradientTitle: "تدرج لوني من البالتة", gradientHorizontal: "أفقي", gradientVertical: "عمودي", gradientDiagonal: "قطري", copyGradient: "نسخ كود التدرج", gradientCopied: "اتنسخ كود التدرج", surpriseBtn: "اضغط مفاجأة", shadesTitle: "درجات اللون المختار", shadesNote: "دوس على أي لون في الشبكة عشان تشوف درجاته — ودوس على أي درجة عشان تنسخها.", downloadPng: "تحميل البالتة كصورة", copyCssVars: "نسخ كمتغيرات CSS", historyTitle: "بالتاتك الأخيرة", historyEmpty: "لسه مفيش بالتات محفوظة — ارفع صورة وهتظهر هنا.", copiedCss: "اتنسخت متغيرات CSS", pngSaved: "اتحفظت البالتة كصورة", fromHistory: "بالتة من السجل" },
+          en: { tagline: "Drop any image… and get all its color codes in a second", dropTitle: "Drag an image and drop it here", dropText: "Or press the button and choose one from your device — I'll show you all its colors with HEX codes and percentages, and the dominant color in the image.", pickImage: "Choose an image from your device", hint: "PNG · JPG · WebP · BMP · GIF — or paste an image with", colorCount: "Number of colors", copyAll: "Copy all codes", newImage: "New image", distribution: "Color distribution in the image", allColors: "All colors — tap any color to copy its code", note: "The image is processed on your device, right here in the browser, and no image is sent anywhere.", creditBy: "Programming and design by Eng. Galal Mosad", whatsappTip: "Contact via WhatsApp", themeLabel: "Switch dark / light mode", dropAria: "Choose an image or drag one here", tapToCopy: "Tap to copy", copiedCode: "Copied code ", copiedAll: "All codes copied ({n})", errNotImage: "This file is not an image. Choose an image file (PNG, JPG, WebP…).", errEmpty: "This image is empty or has no readable colors. Try another image.", errUnreadable: "I couldn't read this image. Try a PNG or JPG image.", pastedImage: "Pasted image", dimensions: "Dimensions:", size: "Size:", dominant: "Dominant color in the image", ofImage: "of the image", rankDominant: "Dominant", copy: "Copy", gradientTitle: "Gradient from the palette", gradientHorizontal: "Horizontal", gradientVertical: "Vertical", gradientDiagonal: "Diagonal", copyGradient: "Copy gradient code", gradientCopied: "Gradient code copied", surpriseBtn: "Press for a surprise", shadesTitle: "Shades of the selected color", shadesNote: "Tap any color in the grid to see its shades — tap a shade to copy it.", downloadPng: "Download palette as image", copyCssVars: "Copy as CSS variables", historyTitle: "Your recent palettes", historyEmpty: "No palettes saved yet — upload an image and it will show up here.", copiedCss: "CSS variables copied", pngSaved: "Palette saved as an image", fromHistory: "Palette from history" },
+          fr: { tagline: "Déposez une image… et obtenez tous ses codes couleur en une seconde", dropTitle: "Glissez une image et déposez-la ici", dropText: "Ou appuyez sur le bouton et choisissez-en une sur votre appareil — je vous montrerai toutes ses couleurs avec les codes HEX et les pourcentages, ainsi que la couleur dominante de l'image.", pickImage: "Choisissez une image sur votre appareil", hint: "PNG · JPG · WebP · BMP · GIF — ou collez une image avec", colorCount: "Nombre de couleurs", copyAll: "Copier tous les codes", newImage: "Nouvelle image", distribution: "Répartition des couleurs dans l'image", allColors: "Toutes les couleurs — touchez une couleur pour copier son code", note: "L'image est traitée sur votre appareil, ici dans le navigateur, et aucune image n'est envoyée ailleurs.", creditBy: "Programmation et design par l'ingénieur Galal Mosad", whatsappTip: "Contacter via WhatsApp", themeLabel: "Basculer entre le mode sombre et clair", dropAria: "Choisissez une image ou glissez-en une ici", tapToCopy: "Touchez pour copier", copiedCode: "Code copié ", copiedAll: "Tous les codes ont été copiés ({n})", errNotImage: "Ce fichier n'est pas une image. Choisissez un fichier image (PNG, JPG, WebP…).", errEmpty: "Cette image est vide ou ne contient aucune couleur lisible. Essayez une autre image.", errUnreadable: "Impossible de lire cette image. Essayez une image PNG ou JPG.", pastedImage: "Image collée", dimensions: "Dimensions :", size: "Taille :", dominant: "Couleur dominante de l'image", ofImage: "de l'image", rankDominant: "Dominante", copy: "Copier", gradientTitle: "Dégradé à partir de la palette", gradientHorizontal: "Horizontal", gradientVertical: "Vertical", gradientDiagonal: "Diagonal", copyGradient: "Copier le code du dégradé", gradientCopied: "Code du dégradé copié", surpriseBtn: "Appuyez pour une surprise", shadesTitle: "Nuances de la couleur sélectionnée", shadesNote: "Touchez une couleur de la grille pour voir ses nuances — touchez une nuance pour la copier.", downloadPng: "Télécharger la palette en image", copyCssVars: "Copier en variables CSS", historyTitle: "Vos palettes récentes", historyEmpty: "Aucune palette enregistrée — importez une image et elle apparaîtra ici.", copiedCss: "Variables CSS copiées", pngSaved: "Palette enregistrée en image", fromHistory: "Palette de l'historique" },
+          zh: { tagline: "拖入任意图片…一秒获取所有颜色代码", dropTitle: "将图片拖放到这里", dropText: "或点击按钮从设备中选择一张图片——我会显示它的所有颜色、HEX 代码和百分比，以及图片中的主色。", pickImage: "从设备中选择图片", hint: "PNG · JPG · WebP · BMP · GIF——或按", colorCount: "颜色数量", copyAll: "复制所有代码", newImage: "新图片", distribution: "图片颜色分布", allColors: "所有颜色——点击任意颜色复制代码", note: "图片直接在浏览器中本地处理，不会发送到任何地方。", creditBy: "由工程师 Galal Mosad 编程与设计", whatsappTip: "通过 WhatsApp 联系", themeLabel: "切换深色 / 浅色模式", dropAria: "选择图片或将图片拖到这里", tapToCopy: "点击复制", copiedCode: "已复制代码 ", copiedAll: "已复制所有代码（{n}）", errNotImage: "该文件不是图片。请选择图片文件（PNG、JPG、WebP…）。", errEmpty: "该图片为空或没有可读取的颜色。请尝试另一张图片。", errUnreadable: "无法读取该图片。请尝试 PNG 或 JPG 图片。", pastedImage: "粘贴的图片", dimensions: "尺寸：", size: "大小：", dominant: "图片主色", ofImage: "图片占比", rankDominant: "主色", copy: "复制", gradientTitle: "从调色板生成渐变", gradientHorizontal: "水平", gradientVertical: "垂直", gradientDiagonal: "对角", copyGradient: "复制渐变代码", gradientCopied: "已复制渐变代码", surpriseBtn: "点击惊喜", shadesTitle: "所选颜色的深浅", shadesNote: "点击网格中的任意颜色查看其深浅——点击某个色块即可复制。", downloadPng: "下载调色板图片", copyCssVars: "复制为 CSS 变量", historyTitle: "最近的调色板", historyEmpty: "还没有保存的调色板——上传图片后会显示在这里。", copiedCss: "已复制 CSS 变量", pngSaved: "调色板已保存为图片", fromHistory: "历史调色板" }
         };
         var currentLang = "ar";
         function t(key) { var d = I18N[currentLang] || I18N.ar; return d[key] || I18N.ar[key] || key; }
@@ -916,7 +871,6 @@
           });
           renderGradient();
           renderShades(selectedShadeHex || palette[0].hex);
-          populateContrast();
         }
 
         /* ---------- events ---------- */
@@ -1043,8 +997,6 @@
 
         document.getElementById("downloadPngBtn").addEventListener("click", downloadPalettePng);
         document.getElementById("copyCssBtn").addEventListener("click", copyCssVars);
-        contrastA.addEventListener("change", updateContrast);
-        contrastB.addEventListener("change", updateContrast);
         renderHistory();
 
         var surpriseBtn = document.getElementById("surpriseBtn");
