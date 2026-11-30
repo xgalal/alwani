@@ -295,10 +295,11 @@
       .splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
       .splash-logo { width: 140px; height: 140px; border-radius: 30px; box-shadow: var(--shadow); animation: splashPop .7s var(--spring) both; }
       .splash-by { display: flex; flex-direction: column; align-items: center; gap: 4px; animation: splashFadeUp .6s ease .12s both; }
-      .splash-label { font-size: .85rem; font-weight: 700; color: var(--muted); }
-      .splash-name { font-family: "Aref Ruqaa", "Cairo", sans-serif; font-size: 1.7rem; font-weight: 700; line-height: 1.4; color: var(--accent); }
-      .splash-bar { width: 120px; height: 4px; border-radius: 99px; background: var(--line); overflow: hidden; animation: splashFadeUp .6s ease .25s both; }
-      .splash-bar span { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--accent); animation: splashLoad 1.5s ease .2s forwards; }
+      .splash-label { font-size: .9rem; font-weight: 700; color: var(--text); }
+      .splash-name { font-family: "Aref Ruqaa", "Cairo", sans-serif; font-size: 1.9rem; font-weight: 700; line-height: 1.4; color: var(--accent); }
+      html[data-theme="light"] .splash-name { color: #0d8a72; }
+      .splash-bar { width: 140px; height: 5px; border-radius: 99px; background: rgba(34,193,163,.28); overflow: hidden; animation: splashFadeUp .6s ease .25s both; }
+      .splash-bar span { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--accent); animation: splashLoad 1.7s ease .2s forwards; }
       @keyframes splashPop { from { opacity: 0; transform: scale(.55) translateY(18px); } to { opacity: 1; transform: scale(1) translateY(0); } }
       @keyframes splashFadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
       @keyframes splashLoad { from { width: 0; } to { width: 100%; } }
@@ -1796,8 +1797,8 @@
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showView("home"); }
         });
         var splash = document.getElementById("splash");
-        setTimeout(function () { splash.classList.add("hide"); }, 2200);
-        setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 2900);
+        setTimeout(function () { splash.classList.add("hide"); }, 2400);
+        setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 3100);
         document.getElementById("drawerClose").addEventListener("click", closeDrawer);
         drawerOverlay.addEventListener("click", closeDrawer);
         document.querySelectorAll(".drawer-item").forEach(function (item) {
