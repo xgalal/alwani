@@ -76,7 +76,7 @@
       /* ===== Header ===== */
       header.top { display: flex; align-items: center; gap: 14px; padding: 6px 2px 18px; }
       header.top img { width: 64px; height: 64px; object-fit: cover; border-radius: 16px; box-shadow: 0 10px 28px rgba(34,193,163,.30), var(--shadow); flex: none; border: 2px solid rgba(255,255,255,.14); }
-      header.top h1 { margin: 0; font-family: var(--font-display); font-size: 1.7rem; font-weight: 900; line-height: 1.1; }
+      header.top h1 { margin: 0; font-family: var(--font-display); font-size: 1.7rem; font-weight: 400; line-height: 1.1; }
       header.top h1 .en-name { font-size: 1.05rem; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
       header.top p { margin: 2px 0 0; color: var(--muted); font-size: .95rem; font-weight: 600; }
       .rainbow-line { height: 4px; border-radius: 99px; background: var(--rainbow); margin-bottom: 22px; }
@@ -97,7 +97,7 @@
       .drop.dragging { border-color: var(--accent); background: var(--card-2); transform: scale(1.01); }
       .drop .art { display: flex; justify-content: center; gap: 6px; margin-bottom: 16px; }
       .drop .art span { width: 30px; height: 38px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
-      .drop h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 1.45rem; font-weight: 800; }
+      .drop h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 1.45rem; font-weight: 400; }
       .drop p { margin: 0 auto 18px; color: var(--muted); max-width: 46ch; font-weight: 600; line-height: 1.7; }
       .btn {
         appearance: none; border: 0; cursor: pointer; font: inherit; font-weight: 800;
@@ -155,7 +155,7 @@
 
       /* ===== Proportion bar ===== */
       .prop-wrap { margin-bottom: 20px; }
-      .prop-wrap h3, .grid-wrap h3 { margin: 0 0 10px; font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; }
+      .prop-wrap h3, .grid-wrap h3 { margin: 0 0 10px; font-family: var(--font-display); font-size: 1.05rem; font-weight: 400; }
       .prop-bar { display: flex; height: 46px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
       .prop-bar button {
         border: 0; cursor: pointer; padding: 0; min-height: 0; min-width: 0; overflow: hidden; position: relative;
@@ -267,7 +267,7 @@
       .prop-wrap h3::before, .grid-wrap h3::before, .shades-wrap h3::before, .history-wrap h3::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--rainbow); flex: none; }
       .swatch:hover { transform: translateY(-4px) scale(1.01); box-shadow: 0 14px 30px rgba(0,0,0,.30); }
       .shades-wrap, .history-wrap { margin-top: 22px; }
-      .shades-wrap h3, .history-wrap h3 { margin: 0 0 10px; font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; }
+      .shades-wrap h3, .history-wrap h3 { margin: 0 0 10px; font-family: var(--font-display); font-size: 1.05rem; font-weight: 400; }
       .shades { display: flex; height: 54px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
       .shades button { flex: 1; border: 0; cursor: pointer; padding: 0; min-height: 0; min-width: 0; transition: filter .12s, flex .25s var(--spring); }
       .shades button:hover { filter: brightness(1.15); flex: 1.6; }
@@ -329,7 +329,7 @@
       .drawer-text small { color: var(--muted); font-weight: 600; font-size: .85rem; }
       /* ===== harmonies + library ===== */
       .full-section { margin-top: 26px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
-      .full-section h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 1.1rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+      .full-section h3 { margin: 0 0 6px; font-family: var(--font-display); font-size: 1.1rem; font-weight: 400; display: flex; align-items: center; gap: 8px; }
       .full-section h3::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--rainbow); flex: none; }
       .section-hint { margin: 0 0 14px; color: var(--muted); font-weight: 600; font-size: .92rem; }
       .harmony-base { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-weight: 800; }
@@ -375,7 +375,7 @@
       .tpl-hero .tpl-sub { color: var(--pv-on-accent); opacity: .9; }
       .tpl-post .tpl-btn { margin: 16px 20px 0; }
       .tpl-engage { padding: 14px 20px 18px; font-size: .85rem; font-weight: 700; opacity: .7; }
-      .tpl-head { margin: 0; font-family: var(--font-display); font-size: 1.7rem; font-weight: 900; line-height: 1.3; }
+      .tpl-head { margin: 0; font-family: var(--font-display); font-size: 1.7rem; font-weight: 400; line-height: 1.3; }
       .tpl-sub { margin: 0; font-weight: 600; opacity: .85; line-height: 1.6; }
       .tpl-btn { align-self: flex-start; background: var(--pv-accent); color: var(--pv-on-accent); font-weight: 800; border-radius: 99px; padding: 10px 22px; }
       .tpl-poster-band { height: 14px; background: var(--pv-accent); }
