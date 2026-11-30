@@ -290,6 +290,18 @@
       .drawer.open > :nth-child(4) { transition-delay: 240ms; }
       .drawer.open > :nth-child(5) { transition-delay: 310ms; }
       .drawer.open > :nth-child(6) { transition-delay: 380ms; }
+      /* ===== splash intro ===== */
+      .splash { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: var(--bg); transition: opacity .5s ease, visibility .5s; }
+      .splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+      .splash-logo { width: 140px; height: 140px; border-radius: 30px; box-shadow: var(--shadow); animation: splashPop .7s var(--spring) both; }
+      .splash-by { display: flex; flex-direction: column; align-items: center; gap: 4px; animation: splashFadeUp .6s ease .35s both; }
+      .splash-label { font-size: .85rem; font-weight: 700; color: var(--muted); }
+      .splash-name { font-family: "Aref Ruqaa", "Cairo", sans-serif; font-size: 1.7rem; font-weight: 700; line-height: 1.4; color: var(--accent); }
+      .splash-bar { width: 120px; height: 4px; border-radius: 99px; background: var(--line); overflow: hidden; animation: splashFadeUp .6s ease .5s both; }
+      .splash-bar span { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--accent); animation: splashLoad 1.5s ease .2s forwards; }
+      @keyframes splashPop { from { opacity: 0; transform: scale(.55) translateY(18px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+      @keyframes splashFadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes splashLoad { from { width: 0; } to { width: 100%; } }
       .drawer-head { display: flex; align-items: center; justify-content: space-between; font-weight: 900; font-size: 1.05rem; margin-bottom: 10px; }
       .drawer-close { appearance: none; border: 0; background: var(--card-2); color: var(--text); font: inherit; font-weight: 900; width: 36px; height: 36px; border-radius: 10px; cursor: pointer; }
       .drawer-item { display: flex; align-items: center; gap: 12px; text-align: start; font: inherit; background: none; border: 1px solid transparent; border-radius: 14px; padding: 12px; cursor: pointer; color: var(--text); margin-bottom: 6px; }
@@ -397,6 +409,14 @@
     </style>
   </head>
   <body>
+    <div class="splash" id="splash" aria-hidden="true">
+      <img class="splash-logo" src="assets/logo.png" alt="ألواني">
+      <div class="splash-by">
+        <span class="splash-label" data-i18n="creditByLabel">برمجة وتصميم</span>
+        <span class="splash-name">جلال مسعد</span>
+      </div>
+      <div class="splash-bar"><span></span></div>
+    </div>
     <div class="wrap">
       <div class="toolbar">
         <button class="menu-btn" id="menuBtn" type="button" aria-label="القائمة الرئيسية"><span></span><span></span><span></span></button>
@@ -1775,6 +1795,9 @@
         document.getElementById("brandHome").addEventListener("keydown", function (e) {
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showView("home"); }
         });
+        var splash = document.getElementById("splash");
+        setTimeout(function () { splash.classList.add("hide"); }, 1900);
+        setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 2600);
         document.getElementById("drawerClose").addEventListener("click", closeDrawer);
         drawerOverlay.addEventListener("click", closeDrawer);
         document.querySelectorAll(".drawer-item").forEach(function (item) {
