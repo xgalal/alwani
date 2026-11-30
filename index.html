@@ -680,6 +680,7 @@
           harmonyBase.value = hexes[0];
           renderHarmonies();
           showView("home");
+          document.querySelector(".preview-card").style.display = "none";
           results.classList.add("show");
           render();
           results.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1050,6 +1051,7 @@
           var k = parseInt(countRange.value, 10);
           countBadge.textContent = k;
           palette = extractPalette(currentPixels, k);
+          document.querySelector(".preview-card").style.display = "";
           render();
           saveHistory();
           setHarmonyBase(palette[0].hex);
