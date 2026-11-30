@@ -183,6 +183,15 @@
       .wa-float .tip { position: absolute; left: 66px; top: 50%; transform: translateY(-50%); background: #171b26; color: #fff; padding: 8px 13px; border-radius: 10px; font-weight: 800; font-size: .92rem; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; box-shadow: 0 10px 26px rgba(0,0,0,.35); }
       .wa-float:hover .tip, .wa-float:focus-visible .tip { opacity: 1; }
 
+      /* ===== Gradient ===== */
+      .gradient-wrap { margin-top: 22px; }
+      .gradient-wrap h3 { margin: 0 0 10px; font-size: 1.05rem; font-weight: 800; }
+      .gradient-preview { height: 120px; border-radius: 16px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+      .gradient-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+      .gradient-controls .dir-btn { appearance: none; border: 1px solid var(--line); background: var(--card-2); color: var(--text); font: inherit; font-weight: 800; font-size: .9rem; border-radius: 10px; padding: 8px 14px; cursor: pointer; }
+      .gradient-controls .dir-btn.active { background: var(--accent); color: #06231c; border-color: var(--accent); }
+      .gradient-code { margin-top: 12px; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: .85rem; overflow-x: auto; direction: ltr; text-align: left; }
+
       /* ===== Toast ===== */
       .toast {
         position: fixed; bottom: 22px; inset-inline: 0; margin: 0 auto; width: fit-content; max-width: calc(100vw - 32px);
@@ -268,6 +277,19 @@
                 <h3 data-i18n="allColors">كل الألوان — دوس على أي لون عشان تنسخ الكود</h3>
                 <div class="grid" id="colorGrid"></div>
               </div>
+
+              <div class="gradient-wrap">
+                <h3 data-i18n="gradientTitle">تدرج لوني من البالتة</h3>
+                <div class="gradient-preview" id="gradientPreview"></div>
+                <div class="gradient-controls">
+                  <button class="dir-btn active" type="button" data-angle="90" data-i18n="gradientHorizontal">أفقي</button>
+                  <button class="dir-btn" type="button" data-angle="180" data-i18n="gradientVertical">عمودي</button>
+                  <button class="dir-btn" type="button" data-angle="135" data-i18n="gradientDiagonal">قطري</button>
+                  <span class="spacer"></span>
+                  <button class="btn" id="copyGradientBtn" type="button"><span data-i18n="copyGradient">نسخ كود التدرج</span></button>
+                </div>
+                <pre class="gradient-code mono" id="gradientCode"></pre>
+              </div>
             </div>
           </div>
         </section>
@@ -302,16 +324,36 @@
         var toastText = document.getElementById("toastText");
         var toastDot = document.getElementById("toastDot");
 
+        var gradientAngle = 90;
+        var gradientPreview = document.getElementById("gradientPreview");
+        var gradientCode = document.getElementById("gradientCode");
+        var copyGradientBtn = document.getElementById("copyGradientBtn");
+
+        function gradientCss() {
+          if (!palette.length) return "";
+          var colors = palette.slice(0, 4);
+          var stops = colors.map(function (c, i) {
+            var p = colors.length === 1 ? 0 : Math.round((i / (colors.length - 1)) * 100);
+            return c.hex + " " + p + "%";
+          }).join(", ");
+          return "background: linear-gradient(" + gradientAngle + "deg, " + stops + ");";
+        }
+        function renderGradient() {
+          if (!palette.length) return;
+          gradientPreview.style.background = gradientCss().replace("background: ", "").replace(";", "");
+          gradientCode.textContent = gradientCss();
+        }
+
         var currentImage = null;   // HTMLImageElement of the loaded picture
         var currentPixels = null;  // cached sampled pixel data
         var palette = [];          // [{r,g,b,hex,pct}]
         var toastTimer = null;
 
         var I18N = {
-          ar: { tagline: "ارمي أي صورة… وخد كل أكواد ألوانها في ثانية", dropTitle: "اسحب صورة وارميها هنا", dropText: "أو دوس الزر واختارها من جهازك — وهطلّع لك كل ألوانها بأكواد الهكس والنسب المئوية، واللون السائد في الصورة.", pickImage: "اختر صورة من جهازك", hint: "PNG · JPG · WebP · BMP · GIF — أو الصق صورة بـ", colorCount: "عدد الألوان", copyAll: "نسخ كل الأكواد", newImage: "صورة جديدة", distribution: "توزيع الألوان في الصورة", allColors: "كل الألوان — دوس على أي لون عشان تنسخ الكود", note: "الصورة بتتعالج على جهازك هنا في المتصفح، ومفيش أي صورة بتتبعت لأي مكان.", creditBy: "برمجة وتصميم المهندس جلال مسعد", whatsappTip: "تواصل عبر واتساب", themeLabel: "تبديل الوضع الداكن والنهاري", dropAria: "اختر صورة أو اسحبها هنا", tapToCopy: "دوس للنسخ", copiedCode: "اتنسخ الكود ", copiedAll: "اتنسخوا كل الأكواد ({n})", errNotImage: "الملف ده مش صورة. اختار ملف صورة (PNG أو JPG أو WebP…).", errEmpty: "الصورة دي فاضية أو مفيهاش ألوان قابلة للقراءة. جرّب صورة تانية.", errUnreadable: "معرفتش أقرا الصورة دي. جرّب صورة بصيغة PNG أو JPG.", pastedImage: "صورة ملصوقة", dimensions: "الأبعاد:", size: "الحجم:", dominant: "اللون السائد في الصورة", ofImage: "من الصورة", rankDominant: "السائد", copy: "انسخ" },
-          en: { tagline: "Drop any image… and get all its color codes in a second", dropTitle: "Drag an image and drop it here", dropText: "Or press the button and choose one from your device — I'll show you all its colors with HEX codes and percentages, and the dominant color in the image.", pickImage: "Choose an image from your device", hint: "PNG · JPG · WebP · BMP · GIF — or paste an image with", colorCount: "Number of colors", copyAll: "Copy all codes", newImage: "New image", distribution: "Color distribution in the image", allColors: "All colors — tap any color to copy its code", note: "The image is processed on your device, right here in the browser, and no image is sent anywhere.", creditBy: "Programming and design by Eng. Galal Mosad", whatsappTip: "Contact via WhatsApp", themeLabel: "Switch dark / light mode", dropAria: "Choose an image or drag one here", tapToCopy: "Tap to copy", copiedCode: "Copied code ", copiedAll: "All codes copied ({n})", errNotImage: "This file is not an image. Choose an image file (PNG, JPG, WebP…).", errEmpty: "This image is empty or has no readable colors. Try another image.", errUnreadable: "I couldn't read this image. Try a PNG or JPG image.", pastedImage: "Pasted image", dimensions: "Dimensions:", size: "Size:", dominant: "Dominant color in the image", ofImage: "of the image", rankDominant: "Dominant", copy: "Copy" },
-          fr: { tagline: "Déposez une image… et obtenez tous ses codes couleur en une seconde", dropTitle: "Glissez une image et déposez-la ici", dropText: "Ou appuyez sur le bouton et choisissez-en une sur votre appareil — je vous montrerai toutes ses couleurs avec les codes HEX et les pourcentages, ainsi que la couleur dominante de l'image.", pickImage: "Choisissez une image sur votre appareil", hint: "PNG · JPG · WebP · BMP · GIF — ou collez une image avec", colorCount: "Nombre de couleurs", copyAll: "Copier tous les codes", newImage: "Nouvelle image", distribution: "Répartition des couleurs dans l'image", allColors: "Toutes les couleurs — touchez une couleur pour copier son code", note: "L'image est traitée sur votre appareil, ici dans le navigateur, et aucune image n'est envoyée ailleurs.", creditBy: "Programmation et design par l'ingénieur Galal Mosad", whatsappTip: "Contacter via WhatsApp", themeLabel: "Basculer entre le mode sombre et clair", dropAria: "Choisissez une image ou glissez-en une ici", tapToCopy: "Touchez pour copier", copiedCode: "Code copié ", copiedAll: "Tous les codes ont été copiés ({n})", errNotImage: "Ce fichier n'est pas une image. Choisissez un fichier image (PNG, JPG, WebP…).", errEmpty: "Cette image est vide ou ne contient aucune couleur lisible. Essayez une autre image.", errUnreadable: "Impossible de lire cette image. Essayez une image PNG ou JPG.", pastedImage: "Image collée", dimensions: "Dimensions :", size: "Taille :", dominant: "Couleur dominante de l'image", ofImage: "de l'image", rankDominant: "Dominante", copy: "Copier" },
-          zh: { tagline: "拖入任意图片…一秒获取所有颜色代码", dropTitle: "将图片拖放到这里", dropText: "或点击按钮从设备中选择一张图片——我会显示它的所有颜色、HEX 代码和百分比，以及图片中的主色。", pickImage: "从设备中选择图片", hint: "PNG · JPG · WebP · BMP · GIF——或按", colorCount: "颜色数量", copyAll: "复制所有代码", newImage: "新图片", distribution: "图片颜色分布", allColors: "所有颜色——点击任意颜色复制代码", note: "图片直接在浏览器中本地处理，不会发送到任何地方。", creditBy: "由工程师 Galal Mosad 编程与设计", whatsappTip: "通过 WhatsApp 联系", themeLabel: "切换深色 / 浅色模式", dropAria: "选择图片或将图片拖到这里", tapToCopy: "点击复制", copiedCode: "已复制代码 ", copiedAll: "已复制所有代码（{n}）", errNotImage: "该文件不是图片。请选择图片文件（PNG、JPG、WebP…）。", errEmpty: "该图片为空或没有可读取的颜色。请尝试另一张图片。", errUnreadable: "无法读取该图片。请尝试 PNG 或 JPG 图片。", pastedImage: "粘贴的图片", dimensions: "尺寸：", size: "大小：", dominant: "图片主色", ofImage: "图片占比", rankDominant: "主色", copy: "复制" }
+          ar: { tagline: "ارمي أي صورة… وخد كل أكواد ألوانها في ثانية", dropTitle: "اسحب صورة وارميها هنا", dropText: "أو دوس الزر واختارها من جهازك — وهطلّع لك كل ألوانها بأكواد الهكس والنسب المئوية، واللون السائد في الصورة.", pickImage: "اختر صورة من جهازك", hint: "PNG · JPG · WebP · BMP · GIF — أو الصق صورة بـ", colorCount: "عدد الألوان", copyAll: "نسخ كل الأكواد", newImage: "صورة جديدة", distribution: "توزيع الألوان في الصورة", allColors: "كل الألوان — دوس على أي لون عشان تنسخ الكود", note: "الصورة بتتعالج على جهازك هنا في المتصفح، ومفيش أي صورة بتتبعت لأي مكان.", creditBy: "برمجة وتصميم المهندس جلال مسعد", whatsappTip: "تواصل عبر واتساب", themeLabel: "تبديل الوضع الداكن والنهاري", dropAria: "اختر صورة أو اسحبها هنا", tapToCopy: "دوس للنسخ", copiedCode: "اتنسخ الكود ", copiedAll: "اتنسخوا كل الأكواد ({n})", errNotImage: "الملف ده مش صورة. اختار ملف صورة (PNG أو JPG أو WebP…).", errEmpty: "الصورة دي فاضية أو مفيهاش ألوان قابلة للقراءة. جرّب صورة تانية.", errUnreadable: "معرفتش أقرا الصورة دي. جرّب صورة بصيغة PNG أو JPG.", pastedImage: "صورة ملصوقة", dimensions: "الأبعاد:", size: "الحجم:", dominant: "اللون السائد في الصورة", ofImage: "من الصورة", rankDominant: "السائد", copy: "انسخ", gradientTitle: "تدرج لوني من البالتة", gradientHorizontal: "أفقي", gradientVertical: "عمودي", gradientDiagonal: "قطري", copyGradient: "نسخ كود التدرج", gradientCopied: "اتنسخ كود التدرج" },
+          en: { tagline: "Drop any image… and get all its color codes in a second", dropTitle: "Drag an image and drop it here", dropText: "Or press the button and choose one from your device — I'll show you all its colors with HEX codes and percentages, and the dominant color in the image.", pickImage: "Choose an image from your device", hint: "PNG · JPG · WebP · BMP · GIF — or paste an image with", colorCount: "Number of colors", copyAll: "Copy all codes", newImage: "New image", distribution: "Color distribution in the image", allColors: "All colors — tap any color to copy its code", note: "The image is processed on your device, right here in the browser, and no image is sent anywhere.", creditBy: "Programming and design by Eng. Galal Mosad", whatsappTip: "Contact via WhatsApp", themeLabel: "Switch dark / light mode", dropAria: "Choose an image or drag one here", tapToCopy: "Tap to copy", copiedCode: "Copied code ", copiedAll: "All codes copied ({n})", errNotImage: "This file is not an image. Choose an image file (PNG, JPG, WebP…).", errEmpty: "This image is empty or has no readable colors. Try another image.", errUnreadable: "I couldn't read this image. Try a PNG or JPG image.", pastedImage: "Pasted image", dimensions: "Dimensions:", size: "Size:", dominant: "Dominant color in the image", ofImage: "of the image", rankDominant: "Dominant", copy: "Copy", gradientTitle: "Gradient from the palette", gradientHorizontal: "Horizontal", gradientVertical: "Vertical", gradientDiagonal: "Diagonal", copyGradient: "Copy gradient code", gradientCopied: "Gradient code copied" },
+          fr: { tagline: "Déposez une image… et obtenez tous ses codes couleur en une seconde", dropTitle: "Glissez une image et déposez-la ici", dropText: "Ou appuyez sur le bouton et choisissez-en une sur votre appareil — je vous montrerai toutes ses couleurs avec les codes HEX et les pourcentages, ainsi que la couleur dominante de l'image.", pickImage: "Choisissez une image sur votre appareil", hint: "PNG · JPG · WebP · BMP · GIF — ou collez une image avec", colorCount: "Nombre de couleurs", copyAll: "Copier tous les codes", newImage: "Nouvelle image", distribution: "Répartition des couleurs dans l'image", allColors: "Toutes les couleurs — touchez une couleur pour copier son code", note: "L'image est traitée sur votre appareil, ici dans le navigateur, et aucune image n'est envoyée ailleurs.", creditBy: "Programmation et design par l'ingénieur Galal Mosad", whatsappTip: "Contacter via WhatsApp", themeLabel: "Basculer entre le mode sombre et clair", dropAria: "Choisissez une image ou glissez-en une ici", tapToCopy: "Touchez pour copier", copiedCode: "Code copié ", copiedAll: "Tous les codes ont été copiés ({n})", errNotImage: "Ce fichier n'est pas une image. Choisissez un fichier image (PNG, JPG, WebP…).", errEmpty: "Cette image est vide ou ne contient aucune couleur lisible. Essayez une autre image.", errUnreadable: "Impossible de lire cette image. Essayez une image PNG ou JPG.", pastedImage: "Image collée", dimensions: "Dimensions :", size: "Taille :", dominant: "Couleur dominante de l'image", ofImage: "de l'image", rankDominant: "Dominante", copy: "Copier", gradientTitle: "Dégradé à partir de la palette", gradientHorizontal: "Horizontal", gradientVertical: "Vertical", gradientDiagonal: "Diagonal", copyGradient: "Copier le code du dégradé", gradientCopied: "Code du dégradé copié" },
+          zh: { tagline: "拖入任意图片…一秒获取所有颜色代码", dropTitle: "将图片拖放到这里", dropText: "或点击按钮从设备中选择一张图片——我会显示它的所有颜色、HEX 代码和百分比，以及图片中的主色。", pickImage: "从设备中选择图片", hint: "PNG · JPG · WebP · BMP · GIF——或按", colorCount: "颜色数量", copyAll: "复制所有代码", newImage: "新图片", distribution: "图片颜色分布", allColors: "所有颜色——点击任意颜色复制代码", note: "图片直接在浏览器中本地处理，不会发送到任何地方。", creditBy: "由工程师 Galal Mosad 编程与设计", whatsappTip: "通过 WhatsApp 联系", themeLabel: "切换深色 / 浅色模式", dropAria: "选择图片或将图片拖到这里", tapToCopy: "点击复制", copiedCode: "已复制代码 ", copiedAll: "已复制所有代码（{n}）", errNotImage: "该文件不是图片。请选择图片文件（PNG、JPG、WebP…）。", errEmpty: "该图片为空或没有可读取的颜色。请尝试另一张图片。", errUnreadable: "无法读取该图片。请尝试 PNG 或 JPG 图片。", pastedImage: "粘贴的图片", dimensions: "尺寸：", size: "大小：", dominant: "图片主色", ofImage: "图片占比", rankDominant: "主色", copy: "复制", gradientTitle: "从调色板生成渐变", gradientHorizontal: "水平", gradientVertical: "垂直", gradientDiagonal: "对角", copyGradient: "复制渐变代码", gradientCopied: "已复制渐变代码" }
         };
         var currentLang = "ar";
         function t(key) { var d = I18N[currentLang] || I18N.ar; return d[key] || I18N.ar[key] || key; }
@@ -596,6 +638,7 @@
             });
             colorGrid.appendChild(card);
           });
+          renderGradient();
         }
 
         /* ---------- events ---------- */
@@ -663,6 +706,24 @@
           applyTheme(cur === "dark" ? "light" : "dark");
         });
         document.getElementById("langSelect").addEventListener("change", function (e) { applyLang(e.target.value); });
+
+        document.querySelectorAll(".dir-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            gradientAngle = parseInt(btn.getAttribute("data-angle"), 10);
+            document.querySelectorAll(".dir-btn").forEach(function (b) { b.classList.remove("active"); });
+            btn.classList.add("active");
+            renderGradient();
+          });
+        });
+        copyGradientBtn.addEventListener("click", function () {
+          if (!palette.length) return;
+          copyText(gradientCss(), null);
+          toastText.textContent = t("gradientCopied");
+          toastDot.style.background = palette[0].hex;
+          toast.classList.add("show");
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 1800);
+        });
 
         resetBtn.addEventListener("click", function () {
           currentImage = null;
