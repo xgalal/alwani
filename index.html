@@ -290,15 +290,9 @@
       .drawer-overlay.show { opacity: 1; pointer-events: auto; }
       .drawer { position: fixed; top: 0; bottom: 0; right: 0; z-index: 95; width: min(320px, 84vw); background: var(--card); border-inline-start: 1px solid var(--line); box-shadow: 0 0 40px rgba(0,0,0,.35); transform: translateX(105%); transition: transform .25s var(--spring); display: flex; flex-direction: column; padding: 16px; }
       .drawer.open { transform: translateX(0); }
-      /* staggered entrance: items glide in one after another */
+      /* staggered entrance: items glide in one after another — delays are set in JS per child index, so any tool added later gets its turn automatically */
       .drawer > * { opacity: 0; transform: translateX(28px); transition: opacity .35s ease, transform .35s var(--spring); }
       .drawer.open > * { opacity: 1; transform: translateX(0); }
-      .drawer.open > :nth-child(1) { transition-delay: 30ms; }
-      .drawer.open > :nth-child(2) { transition-delay: 100ms; }
-      .drawer.open > :nth-child(3) { transition-delay: 170ms; }
-      .drawer.open > :nth-child(4) { transition-delay: 240ms; }
-      .drawer.open > :nth-child(5) { transition-delay: 310ms; }
-      .drawer.open > :nth-child(6) { transition-delay: 380ms; }
       /* ===== splash intro ===== */
       .splash { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: var(--bg); transition: opacity .5s ease, visibility .5s; }
       .splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -1970,7 +1964,10 @@
         /* ---------- views + drawer menu ---------- */
         var drawer = document.getElementById("drawer");
         var drawerOverlay = document.getElementById("drawerOverlay");
-        function openDrawer() { drawer.classList.add("open"); drawerOverlay.classList.add("show"); }
+        function openDrawer() {
+          for (var i = 0; i < drawer.children.length; i++) { drawer.children[i].style.transitionDelay = (30 + i * 70) + "ms"; }
+          drawer.classList.add("open"); drawerOverlay.classList.add("show");
+        }
         function closeDrawer() { drawer.classList.remove("open"); drawerOverlay.classList.remove("show"); }
         function showView(name) {
           document.querySelectorAll(".view").forEach(function (v) { v.classList.toggle("active", v.id === "view-" + name); });
