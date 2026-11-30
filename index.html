@@ -300,6 +300,8 @@
       .harmony-swatches button { flex: 1; border: 0; cursor: pointer; padding: 0; min-width: 0; font: inherit; font-weight: 700; font-size: .8rem; }
       .harmony-row .btn { padding: 8px 14px; flex: none; }
       .lib-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+      .lib-search { width: 100%; font: inherit; font-weight: 600; color: var(--text); background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; outline: none; }
+      .lib-search:focus { border-color: var(--accent); }
       .lib-chip { font: inherit; font-weight: 700; cursor: pointer; border: 1px solid var(--line); background: var(--card-2); color: var(--text); border-radius: 99px; padding: 7px 14px; transition: transform .1s; }
       .lib-chip:hover { transform: translateY(-1px); }
       .lib-chip.active { background: linear-gradient(135deg, #22c1a3, #37b6ff); color: #fff; border-color: transparent; }
@@ -421,6 +423,7 @@
         <section class="view full-section library-section" id="view-library">
           <h3 data-i18n="libraryTitle">مكتبة بالتات جاهزة</h3>
           <p class="section-hint" data-i18n="libraryHint">بالتات جاهزة حسب المجال — دوس على أي بالتة عشان تطبقها، ودوس على أي لون عشان تنسخه.</p>
+          <input class="lib-search" id="libSearch" type="search" placeholder="ابحث عن بالتة أو مجال…">
           <div class="lib-chips" id="libChips"></div>
           <div class="lib-grid" id="libGrid"></div>
         </section>
@@ -708,7 +711,17 @@
           { id: "luxury", ar: "مجوهرات وفخامة", en: "Luxury & jewelry", fr: "Luxe et joaillerie", zh: "奢侈珠宝" },
           { id: "bakery", ar: "حلويات ومخابز", en: "Bakery & desserts", fr: "Boulangerie et pâtisserie", zh: "烘焙甜点" },
           { id: "travel", ar: "سفر وسياحة", en: "Travel & tourism", fr: "Voyage et tourisme", zh: "旅行旅游" },
-          { id: "nature", ar: "زراعة وطبيعة", en: "Nature & organic", fr: "Nature et bio", zh: "自然有机" }
+          { id: "nature", ar: "زراعة وطبيعة", en: "Nature & organic", fr: "Nature et bio", zh: "自然有机" },
+          { id: "electronics", ar: "إلكترونيات وموبايلات", en: "Electronics & phones", fr: "Électronique et téléphones", zh: "电子产品与手机" },
+          { id: "law", ar: "محاماة واستشارات", en: "Law & consulting", fr: "Droit et conseil", zh: "法律与咨询" },
+          { id: "art", ar: "فن وتصميم", en: "Art & design", fr: "Art et design", zh: "艺术与设计" },
+          { id: "music", ar: "موسيقى وحفلات", en: "Music & events", fr: "Musique et événements", zh: "音乐与活动" },
+          { id: "wellness", ar: "صحة وعافية", en: "Health & wellness", fr: "Santé et bien-être", zh: "健康与养生" },
+          { id: "furniture", ar: "أثاث وديكور", en: "Furniture & decor", fr: "Meubles et décoration", zh: "家具与装饰" },
+          { id: "pets", ar: "حيوانات أليفة", en: "Pets", fr: "Animaux de compagnie", zh: "宠物" },
+          { id: "healthyfood", ar: "أكل صحي", en: "Healthy food", fr: "Alimentation saine", zh: "健康饮食" },
+          { id: "weddings", ar: "أفراح ومناسبات", en: "Weddings & occasions", fr: "Mariages et occasions", zh: "婚礼与庆典" },
+          { id: "photography", ar: "تصوير فوتوغرافي", en: "Photography", fr: "Photographie", zh: "摄影" }
         ];
         var LIBRARY = [
           { cat: "medical", name: { ar: "هدوء طبي", en: "Calm clinic", fr: "Clinique calme", zh: "宁静诊所" }, colors: ["#0E7C7B", "#2AB5A3", "#E8F6F3", "#1B4965", "#7FBFB5"] },
@@ -774,11 +787,157 @@
           { cat: "nature", name: { ar: "عضوي", en: "Organic" }, colors: ["#386641", "#6A994E", "#A7C957", "#F2E8CF", "#BC4749"] },
           { cat: "nature", name: { ar: "مزرعة", en: "Farm fresh" }, colors: ["#588157", "#A3B18A", "#DAD7CD", "#3A5A40", "#E9C46A"] },
           { cat: "nature", name: { ar: "زهور", en: "Flowers" }, colors: ["#FFAFCC", "#FFC8DD", "#CDB4DB", "#BDE0FE", "#A2D2FF"] },
-          { cat: "nature", name: { ar: "غابة", en: "Forest" }, colors: ["#1B4332", "#2D6A4F", "#74C69D", "#D8F3DC", "#081C15"] }
+          { cat: "nature", name: { ar: "غابة", en: "Forest" }, colors: ["#1B4332", "#2D6A4F", "#74C69D", "#D8F3DC", "#081C15"] },
+          { cat: "medical", name: { ar: "قلب نابض", en: "Heartbeat" }, colors: ["#C1121F", "#E5383B", "#F5F3F4", "#780000", "#F8AD9D"] },
+          { cat: "medical", name: { ar: "عيادة أطفال", en: "Kids clinic" }, colors: ["#4CC9F0", "#4361EE", "#F8F9FA", "#3A0CA3", "#B9E6FF"] },
+          { cat: "medical", name: { ar: "أسنان", en: "Dental care" }, colors: ["#00B4D8", "#90E0EF", "#CAF0F8", "#0077B6", "#E0FBFC"] },
+          { cat: "medical", name: { ar: "مختبر", en: "Lab clean" }, colors: ["#0F4C5C", "#2A9D8F", "#E9F5EC", "#1B263B", "#FB8500"] },
+          { cat: "pharmacy", name: { ar: "صيدلية حديثة", en: "Modern pharmacy" }, colors: ["#2E7D32", "#81C784", "#E8F5E9", "#1B5E20", "#FFD54F"] },
+          { cat: "pharmacy", name: { ar: "أعشاب", en: "Herbal" }, colors: ["#606C38", "#A3B18A", "#DAD7CD", "#283618", "#DDA15E"] },
+          { cat: "pharmacy", name: { ar: "فيتامين", en: "Vitamin boost" }, colors: ["#FF8F00", "#FFB74D", "#FFF3E0", "#E65100", "#FFD54F"] },
+          { cat: "pharmacy", name: { ar: "جلد وعناية", en: "Skin care" }, colors: ["#F4A7B9", "#FADADD", "#FFF0F3", "#8E3B46", "#E8B4B8"] },
+          { cat: "restaurant", name: { ar: "برجر", en: "Burger joint" }, colors: ["#E63946", "#F4A259", "#F7EDE2", "#1D3557", "#BC6C25"] },
+          { cat: "restaurant", name: { ar: "سوشي", en: "Sushi bar" }, colors: ["#14213D", "#FCA311", "#FFFFFF", "#6C757D", "#E63946"] },
+          { cat: "restaurant", name: { ar: "بيتزا نابولي", en: "Napoli pizza" }, colors: ["#A4161A", "#BA181B", "#E5383B", "#F5F3F4", "#660708"] },
+          { cat: "restaurant", name: { ar: "مطعم فاخر", en: "Fine dining" }, colors: ["#1B1B1B", "#C9A227", "#F8F5F0", "#6B7280", "#E5E5E5"] },
+          { cat: "cafe", name: { ar: "كابتشينو", en: "Cappuccino" }, colors: ["#6F4E37", "#A67B5B", "#EAD9C2", "#2B1B12", "#C89F7A"] },
+          { cat: "cafe", name: { ar: "قهوة مختصة", en: "Specialty coffee" }, colors: ["#2B2118", "#8B5E34", "#D6A05A", "#F5E6D3", "#4E342E"] },
+          { cat: "cafe", name: { ar: "شاي", en: "Tea house" }, colors: ["#4A7C59", "#8FA98F", "#E8F0E4", "#2D4A35", "#D9C29A"] },
+          { cat: "cafe", name: { ar: "كافيه ليلي", en: "Night café" }, colors: ["#1A1A2E", "#E94560", "#F5F5F5", "#0F3460", "#FFD460"] },
+          { cat: "fashion", name: { ar: "خريف", en: "Autumn wear" }, colors: ["#7B3F00", "#C68B59", "#F2D5B8", "#3E2723", "#A0522D"] },
+          { cat: "fashion", name: { ar: "صيف", en: "Summer vibes" }, colors: ["#FFB703", "#FB8500", "#FFD6A5", "#FFF3E0", "#219EBC"] },
+          { cat: "fashion", name: { ar: "شتاء", en: "Winter chic" }, colors: ["#1D3557", "#457B9D", "#A8DADC", "#F1FAEE", "#E63946"] },
+          { cat: "fashion", name: { ar: "ربيع", en: "Spring fresh" }, colors: ["#B7E4C7", "#D8F3DC", "#95D5B2", "#52B788", "#2D6A4F"] },
+          { cat: "tech", name: { ar: "برمجة", en: "Coding dark" }, colors: ["#0D1117", "#58A6FF", "#79C0FF", "#161B22", "#F0883E"] },
+          { cat: "tech", name: { ar: "روبوت", en: "Robotics" }, colors: ["#00B4D8", "#0077B6", "#CAF0F8", "#03045E", "#90E0EF"] },
+          { cat: "tech", name: { ar: "بيانات", en: "Data viz" }, colors: ["#4361EE", "#3A0CA3", "#7209B7", "#F72585", "#4CC9F0"] },
+          { cat: "tech", name: { ar: "أمن سيبراني", en: "Cyber security" }, colors: ["#0B0D10", "#00FF88", "#1E2A32", "#F5F5F5", "#FF3B30"] },
+          { cat: "education", name: { ar: "روضة", en: "Kindergarten" }, colors: ["#FFAFCC", "#FFC8DD", "#CDB4DB", "#BDE0FE", "#A2D2FF"] },
+          { cat: "education", name: { ar: "كورسات أونلاين", en: "Online courses" }, colors: ["#4361EE", "#4895EF", "#E0F2FE", "#1E3A8A", "#F72585"] },
+          { cat: "education", name: { ar: "مكتبة", en: "Library" }, colors: ["#5C4033", "#A67C52", "#E8DCC8", "#2E1A0E", "#C9A227"] },
+          { cat: "education", name: { ar: "علوم", en: "Science lab" }, colors: ["#2A9D8F", "#E9C46A", "#F4A261", "#E76F51", "#264653"] },
+          { cat: "beauty", name: { ar: "صالون", en: "Salon chic" }, colors: ["#9D4EDD", "#C77DFF", "#E0AAFF", "#240046", "#FFD6FF"] },
+          { cat: "beauty", name: { ar: "عروس", en: "Bridal glow" }, colors: ["#FFF0F3", "#FFB3C6", "#FF8FA3", "#7F1D3A", "#FFC2D1"] },
+          { cat: "beauty", name: { ar: "عناية بالبشرة", en: "Skincare" }, colors: ["#F1C0B9", "#E8B4B8", "#D8A7A0", "#8E3B46", "#FFF0EB"] },
+          { cat: "beauty", name: { ar: "عطور شرقية", en: "Oriental perfume" }, colors: ["#3D0C02", "#C68B59", "#E8B84B", "#FFF3D6", "#8B4513"] },
+          { cat: "realestate", name: { ar: "شقق فندقية", en: "Hotel apartments" }, colors: ["#14213D", "#FCA311", "#E5E5E5", "#6C757D", "#FFFFFF"] },
+          { cat: "realestate", name: { ar: "فلل", en: "Villas" }, colors: ["#283618", "#606C38", "#DDA15E", "#FEFAE0", "#BC6C25"] },
+          { cat: "realestate", name: { ar: "مكاتب", en: "Offices" }, colors: ["#1F2937", "#3B82F6", "#DBEAFE", "#111827", "#F59E0B"] },
+          { cat: "realestate", name: { ar: "كمبوند", en: "Compound" }, colors: ["#0F4C5C", "#2A9D8F", "#E9F5EC", "#1B263B", "#E76F51"] },
+          { cat: "automotive", name: { ar: "دراجات نارية", en: "Motorbikes" }, colors: ["#212529", "#ADB5BD", "#F8F9FA", "#E5383B", "#FFC300"] },
+          { cat: "automotive", name: { ar: "إطارات", en: "Tires & wheels" }, colors: ["#111111", "#343A40", "#6C757D", "#DEE2E6", "#FFD60A"] },
+          { cat: "automotive", name: { ar: "كهربائي", en: "Electric cars" }, colors: ["#06D6A0", "#118AB2", "#073B4C", "#FFD166", "#EF476F"] },
+          { cat: "automotive", name: { ar: "سباق", en: "Racing" }, colors: ["#FF0000", "#FFD60A", "#0A0A0A", "#FFFFFF", "#8D99AE"] },
+          { cat: "sports", name: { ar: "كروسفت", en: "CrossFit" }, colors: ["#1A1A1A", "#FF4D00", "#F5F5F5", "#8D99AE", "#FFB703"] },
+          { cat: "sports", name: { ar: "سباحة", en: "Swimming" }, colors: ["#0077B6", "#00B4D8", "#90E0EF", "#CAF0F8", "#03045E"] },
+          { cat: "sports", name: { ar: "ملاكمة", en: "Boxing" }, colors: ["#D00000", "#FFBA08", "#161A1D", "#F5F3F4", "#6C757D"] },
+          { cat: "sports", name: { ar: "تسلق", en: "Climbing" }, colors: ["#606C38", "#A3B18A", "#DAD7CD", "#283618", "#BC6C25"] },
+          { cat: "kids", name: { ar: "ديناصورات", en: "Dinosaurs" }, colors: ["#2D6A4F", "#74C69D", "#B7E4C7", "#1B4332", "#F4A261"] },
+          { cat: "kids", name: { ar: "فضاء", en: "Space kids" }, colors: ["#0B0D2A", "#4361EE", "#7209B7", "#F72585", "#FFD60A"] },
+          { cat: "kids", name: { ar: "أميرات", en: "Princess" }, colors: ["#FF8FA3", "#FFB3C6", "#FFC2D1", "#FFF0F3", "#C77DFF"] },
+          { cat: "kids", name: { ar: "سيارات أطفال", en: "Toy cars" }, colors: ["#E63946", "#F4A259", "#F7EDE2", "#1D3557", "#8ECAE6"] },
+          { cat: "luxury", name: { ar: "يخت", en: "Yacht" }, colors: ["#0A192F", "#C9A227", "#F8F9FA", "#112240", "#64FFDA"] },
+          { cat: "luxury", name: { ar: "قصر", en: "Palace" }, colors: ["#3D0C02", "#D4AF37", "#FAF3E3", "#6B7280", "#FFF8DC"] },
+          { cat: "luxury", name: { ar: "مجوهرات الماس", en: "Diamond" }, colors: ["#E8E8E8", "#B8B8B8", "#FFFFFF", "#6C757D", "#C0C0C0"] },
+          { cat: "luxury", name: { ar: "سيجار", en: "Cigar lounge" }, colors: ["#2B1B12", "#8B5E34", "#D6A05A", "#F5E6D3", "#C9A227"] },
+          { cat: "bakery", name: { ar: "دونات", en: "Donuts" }, colors: ["#FF6B9D", "#FFD93D", "#FFF6E5", "#6BCB77", "#FF8FA3"] },
+          { cat: "bakery", name: { ar: "كرواسون", en: "Croissant" }, colors: ["#E8B84B", "#F5DEB3", "#FFF8DC", "#8B4513", "#D2691E"] },
+          { cat: "bakery", name: { ar: "آيس كريم", en: "Ice cream" }, colors: ["#FFAFCC", "#FFC8DD", "#CDB4DB", "#BDE0FE", "#FFF1A8"] },
+          { cat: "bakery", name: { ar: "تورتة", en: "Cake shop" }, colors: ["#F72585", "#FF8FA3", "#FFC2D1", "#FFF0F3", "#7209B7"] },
+          { cat: "travel", name: { ar: "جزر استوائية", en: "Tropical islands" }, colors: ["#06D6A0", "#118AB2", "#073B4C", "#FFD166", "#FF8FA3"] },
+          { cat: "travel", name: { ar: "صحراء", en: "Desert" }, colors: ["#C68B59", "#E8B84B", "#FFF3D6", "#7B2D26", "#D9A441"] },
+          { cat: "travel", name: { ar: "ثلج", en: "Snow trip" }, colors: ["#E0F2FE", "#BAE6FD", "#38BDF8", "#0C4A6E", "#FFFFFF"] },
+          { cat: "travel", name: { ar: "رحلات بحرية", en: "Cruise" }, colors: ["#0B3D91", "#2E86AB", "#EAF2F8", "#F2B705", "#1B4965"] },
+          { cat: "nature", name: { ar: "حديقة", en: "Garden" }, colors: ["#386641", "#6A994E", "#A7C957", "#F2E8CF", "#E9C46A"] },
+          { cat: "nature", name: { ar: "خريف الغابة", en: "Forest autumn" }, colors: ["#7B3F00", "#C68B59", "#E8B84B", "#3E2723", "#D9A441"] },
+          { cat: "nature", name: { ar: "ربيع", en: "Spring bloom" }, colors: ["#FFAFCC", "#FFC8DD", "#CDB4DB", "#BDE0FE", "#A2D2FF"] },
+          { cat: "nature", name: { ar: "بحيرة", en: "Lake" }, colors: ["#0077B6", "#00B4D8", "#90E0EF", "#CAF0F8", "#2D6A4F"] },
+          { cat: "electronics", name: { ar: "موبايلات", en: "Smartphones" }, colors: ["#0F172A", "#38BDF8", "#E0F2FE", "#1E293B", "#F59E0B"] },
+          { cat: "electronics", name: { ar: "لابتوبات", en: "Laptops" }, colors: ["#111827", "#6B7280", "#F9FAFB", "#3B82F6", "#22D3EE"] },
+          { cat: "electronics", name: { ar: "سماعات", en: "Headphones" }, colors: ["#7C3AED", "#A78BFA", "#EDE9FE", "#1F2937", "#F59E0B"] },
+          { cat: "electronics", name: { ar: "ساعات ذكية", en: "Smartwatches" }, colors: ["#0EA5E9", "#22D3EE", "#E0F2FE", "#0F172A", "#F97316"] },
+          { cat: "electronics", name: { ar: "كاميرات", en: "Cameras" }, colors: ["#1F2937", "#F59E0B", "#FEF3C7", "#6B7280", "#111827"] },
+          { cat: "electronics", name: { ar: "ألعاب فيديو", en: "Gaming gear" }, colors: ["#7C3AED", "#06D6A0", "#0F172A", "#FF3B30", "#FFD60A"] },
+          { cat: "electronics", name: { ar: "منزل ذكي", en: "Smart home" }, colors: ["#0E7490", "#22D3EE", "#ECFEFF", "#155E75", "#F59E0B"] },
+          { cat: "electronics", name: { ar: "إكسسوارات", en: "Accessories" }, colors: ["#EC4899", "#F9A8D4", "#FDF2F8", "#9D174D", "#F5F3FF"] },
+          { cat: "law", name: { ar: "محاماة كلاسيك", en: "Classic law" }, colors: ["#1B2A4A", "#C9A227", "#F8F5F0", "#6B7280", "#FFFFFF"] },
+          { cat: "law", name: { ar: "استشارات", en: "Consulting" }, colors: ["#0F2A43", "#2E86AB", "#EAF2F8", "#6C757D", "#F2B705"] },
+          { cat: "law", name: { ar: "عدالة", en: "Justice" }, colors: ["#14213D", "#FCA311", "#E5E5E5", "#6C757D", "#000000"] },
+          { cat: "law", name: { ar: "شركات قانونية", en: "Law firm" }, colors: ["#212529", "#ADB5BD", "#F8F9FA", "#495057", "#D4AF37"] },
+          { cat: "law", name: { ar: "تحكيم", en: "Arbitration" }, colors: ["#3D0C02", "#C68B59", "#FFF3D6", "#6B7280", "#E8B84B"] },
+          { cat: "law", name: { ar: "عقود", en: "Contracts" }, colors: ["#1F2937", "#3B82F6", "#DBEAFE", "#111827", "#94A3B8"] },
+          { cat: "law", name: { ar: "محكمة", en: "Court" }, colors: ["#7F1D1D", "#B91C1C", "#FEE2E2", "#450A0A", "#F59E0B"] },
+          { cat: "law", name: { ar: "قانون ذهبي", en: "Golden law" }, colors: ["#0F0F0F", "#C6A15B", "#FAF3E3", "#6B7280", "#FFF8DC"] },
+          { cat: "art", name: { ar: "فان جوخ", en: "Van Gogh" }, colors: ["#2B50AA", "#F2C500", "#E8A317", "#1B1B3A", "#F5F5F5"] },
+          { cat: "art", name: { ar: "بوب آرت", en: "Pop art" }, colors: ["#FF006E", "#FFBE0B", "#FB5607", "#8338EC", "#3A86FF"] },
+          { cat: "art", name: { ar: "مائي", en: "Watercolor" }, colors: ["#A8DADC", "#F1FAEE", "#E63946", "#457B9D", "#FFD6A5"] },
+          { cat: "art", name: { ar: "تجريدي", en: "Abstract" }, colors: ["#FF595E", "#FFCA3A", "#8AC926", "#1982C4", "#6A4C93"] },
+          { cat: "art", name: { ar: "خط عربي", en: "Arabic calligraphy" }, colors: ["#1B2A4A", "#C9A227", "#F8F5F0", "#3D0C02", "#E8B84B"] },
+          { cat: "art", name: { ar: "بورتريه", en: "Portrait" }, colors: ["#8B5E34", "#D6A05A", "#F5E6D3", "#4A2C1A", "#E8B4B8"] },
+          { cat: "art", name: { ar: "جرافيتي", en: "Graffiti" }, colors: ["#F72585", "#7209B7", "#3A86FF", "#FFBE0B", "#06D6A0"] },
+          { cat: "art", name: { ar: "كلاسيكيات", en: "Classics" }, colors: ["#3E2723", "#8D6E63", "#D7CCC8", "#212121", "#C0A062"] },
+          { cat: "music", name: { ar: "روك", en: "Rock" }, colors: ["#0F0F0F", "#E5383B", "#F5F3F4", "#6C757D", "#FFD60A"] },
+          { cat: "music", name: { ar: "جاز", en: "Jazz" }, colors: ["#1A1A2E", "#C9A227", "#F5F5F5", "#16213E", "#E94560"] },
+          { cat: "music", name: { ar: "إلكتروني", en: "Electronic" }, colors: ["#7209B7", "#F72585", "#3A86FF", "#06D6A0", "#FFBE0B"] },
+          { cat: "music", name: { ar: "كلاسيكي", en: "Classical" }, colors: ["#14213D", "#FCA311", "#FFFFFF", "#6C757D", "#E5E5E5"] },
+          { cat: "music", name: { ar: "هيب هوب", en: "Hip hop" }, colors: ["#FFD60A", "#0A0A0A", "#FFFFFF", "#FF3B30", "#8D99AE"] },
+          { cat: "music", name: { ar: "شرقي", en: "Oriental music" }, colors: ["#7B2D26", "#C68B59", "#F2D5B8", "#3E2723", "#D9A441"] },
+          { cat: "music", name: { ar: "حفلة", en: "Concert" }, colors: ["#3A0CA3", "#7209B7", "#F72585", "#4CC9F0", "#FFD60A"] },
+          { cat: "music", name: { ar: "استوديو", en: "Studio" }, colors: ["#212529", "#343A40", "#6C757D", "#DEE2E6", "#FFD60A"] },
+          { cat: "wellness", name: { ar: "يوغا هادئة", en: "Calm yoga" }, colors: ["#7D9B76", "#C5D5C0", "#F4F1EA", "#3E4A3D", "#D9A5B3"] },
+          { cat: "wellness", name: { ar: "سبا", en: "Spa retreat" }, colors: ["#B8A9C9", "#E8DFF0", "#F9F6FB", "#6B5B7A", "#D8B4C8"] },
+          { cat: "wellness", name: { ar: "تأمل", en: "Meditation" }, colors: ["#5B6B8C", "#A8B8D8", "#E8EDF3", "#2E3A56", "#C9A227"] },
+          { cat: "wellness", name: { ar: "لياقة", en: "Fitness" }, colors: ["#111111", "#FF3B30", "#F5F5F5", "#6B7280", "#FFD60A"] },
+          { cat: "wellness", name: { ar: "تغذية", en: "Nutrition" }, colors: ["#386641", "#6A994E", "#A7C957", "#F2E8CF", "#BC4749"] },
+          { cat: "wellness", name: { ar: "نوم", en: "Sleep" }, colors: ["#1B2A4A", "#4361EE", "#B9E6FF", "#0B0D2A", "#F72585"] },
+          { cat: "wellness", name: { ar: "علاج طبيعي", en: "Physio" }, colors: ["#0E7C7B", "#2AB5A3", "#E8F6F3", "#1B4965", "#FFC53D"] },
+          { cat: "wellness", name: { ar: "منتجع", en: "Resort" }, colors: ["#0077B6", "#00B4D8", "#90E0EF", "#CAF0F8", "#FFD166"] },
+          { cat: "furniture", name: { ar: "اسكندنافي", en: "Scandinavian" }, colors: ["#F5F1E8", "#D6CCC2", "#A89F91", "#6B6257", "#FFFFFF"] },
+          { cat: "furniture", name: { ar: "صناعي", en: "Industrial" }, colors: ["#212529", "#6C757D", "#ADB5BD", "#343A40", "#C9A227"] },
+          { cat: "furniture", name: { ar: "بوهو", en: "Boho" }, colors: ["#C68B59", "#E8B84B", "#FFF3D6", "#7B2D26", "#8AB17D"] },
+          { cat: "furniture", name: { ar: "مودرن", en: "Modern" }, colors: ["#1F2937", "#F5F5F5", "#E5E7EB", "#3B82F6", "#F59E0B"] },
+          { cat: "furniture", name: { ar: "كلاسيك", en: "Classic interior" }, colors: ["#3D0C02", "#C68B59", "#FAF3E3", "#6B7280", "#D4AF37"] },
+          { cat: "furniture", name: { ar: "ريفي", en: "Rustic" }, colors: ["#8B5E34", "#D6A05A", "#F5E6D3", "#4A2C1A", "#A8B5A0"] },
+          { cat: "furniture", name: { ar: "أطفال", en: "Kids room" }, colors: ["#FFAFCC", "#FFC8DD", "#CDB4DB", "#BDE0FE", "#FFF1A8"] },
+          { cat: "furniture", name: { ar: "مكتب", en: "Office" }, colors: ["#0F2A43", "#2E86AB", "#EAF2F8", "#6C757D", "#F2B705"] },
+          { cat: "pets", name: { ar: "قطط", en: "Cats" }, colors: ["#FF8FA3", "#FFB3C6", "#FFC2D1", "#FFF0F3", "#6B4F5E"] },
+          { cat: "pets", name: { ar: "كلاب", en: "Dogs" }, colors: ["#8B5E34", "#D6A05A", "#F5E6D3", "#4A2C1A", "#FFD166"] },
+          { cat: "pets", name: { ar: "طيور", en: "Birds" }, colors: ["#4361EE", "#4CC9F0", "#B9E6FF", "#F72585", "#FFD60A"] },
+          { cat: "pets", name: { ar: "أسماك", en: "Fish" }, colors: ["#0077B6", "#00B4D8", "#90E0EF", "#CAF0F8", "#FF6B35"] },
+          { cat: "pets", name: { ar: "عيادة بيطرية", en: "Vet clinic" }, colors: ["#0E7C7B", "#2AB5A3", "#E8F6F3", "#1B4965", "#FFC53D"] },
+          { cat: "pets", name: { ar: "متجر حيوانات", en: "Pet shop" }, colors: ["#FF6B35", "#FFD166", "#FFF6E5", "#118AB2", "#073B4C"] },
+          { cat: "pets", name: { ar: "تدريب", en: "Pet training" }, colors: ["#2D6A4F", "#74C69D", "#B7E4C7", "#1B4332", "#F4A261"] },
+          { cat: "pets", name: { ar: "لعب حيوانات", en: "Pet toys" }, colors: ["#FF595E", "#FFCA3A", "#8AC926", "#1982C4", "#FF8FA3"] },
+          { cat: "healthyfood", name: { ar: "سلطة", en: "Salad bar" }, colors: ["#386641", "#6A994E", "#A7C957", "#F2E8CF", "#E76F51"] },
+          { cat: "healthyfood", name: { ar: "عصير", en: "Juice bar" }, colors: ["#FF8F00", "#FFB74D", "#FFF3E0", "#43A047", "#FFD54F"] },
+          { cat: "healthyfood", name: { ar: "فطور صحي", en: "Healthy breakfast" }, colors: ["#F4A261", "#E76F51", "#F7EDE2", "#2A9D8F", "#264653"] },
+          { cat: "healthyfood", name: { ar: "نباتي", en: "Vegan" }, colors: ["#588157", "#A3B18A", "#DAD7CD", "#3A5A40", "#E9C46A"] },
+          { cat: "healthyfood", name: { ar: "بروتين", en: "Protein" }, colors: ["#111111", "#FF3B30", "#F5F5F5", "#6B7280", "#FFD60A"] },
+          { cat: "healthyfood", name: { ar: "مخبز صحي", en: "Healthy bakery" }, colors: ["#8B4513", "#D2691E", "#F5DEB3", "#FFF8DC", "#6A994E"] },
+          { cat: "healthyfood", name: { ar: "شاي أخضر", en: "Green tea" }, colors: ["#2D6A4F", "#74C69D", "#B7E4C7", "#1B4332", "#D9A441"] },
+          { cat: "healthyfood", name: { ar: "ديتوكس", en: "Detox" }, colors: ["#06D6A0", "#118AB2", "#073B4C", "#FFD166", "#FF8FA3"] },
+          { cat: "weddings", name: { ar: "زفاف كلاسيك", en: "Classic wedding" }, colors: ["#FFF5F5", "#F8BBD0", "#D4AF37", "#6B4F5E", "#FFFFFF"] },
+          { cat: "weddings", name: { ar: "زفاف ذهبي", en: "Golden wedding" }, colors: ["#0F0F0F", "#C6A15B", "#FAF3E3", "#6B7280", "#FFF8DC"] },
+          { cat: "weddings", name: { ar: "زفاف وردي", en: "Pink wedding" }, colors: ["#FF8FA3", "#FFB3C6", "#FFC2D1", "#FFF0F3", "#C77DFF"] },
+          { cat: "weddings", name: { ar: "زفاف بحري", en: "Beach wedding" }, colors: ["#0077B6", "#00B4D8", "#90E0EF", "#CAF0F8", "#FFD166"] },
+          { cat: "weddings", name: { ar: "زفاف ريفي", en: "Rustic wedding" }, colors: ["#8B5E34", "#D6A05A", "#F5E6D3", "#4A2C1A", "#A8B5A0"] },
+          { cat: "weddings", name: { ar: "خطوبة", en: "Engagement" }, colors: ["#C2185B", "#F8BBD0", "#FFF0F3", "#4A1D2E", "#E1BEE7"] },
+          { cat: "weddings", name: { ar: "حفلة تخرج", en: "Graduation" }, colors: ["#1B2A4A", "#F7B500", "#FFFFFF", "#5A6B8A", "#E8EDF3"] },
+          { cat: "weddings", name: { ar: "عيد ميلاد", en: "Birthday" }, colors: ["#FF6B9D", "#FFD93D", "#6BCB77", "#4D96FF", "#FFF6E5"] },
+          { cat: "photography", name: { ar: "استوديو تصوير", en: "Photo studio" }, colors: ["#0F0F0F", "#FFFFFF", "#6B7280", "#E5E7EB", "#C9A227"] },
+          { cat: "photography", name: { ar: "تصوير زفاف", en: "Wedding photo" }, colors: ["#FFF0F3", "#FFB3C6", "#FF8FA3", "#7F1D3A", "#FFC2D1"] },
+          { cat: "photography", name: { ar: "تصوير طبيعة", en: "Nature photo" }, colors: ["#2D6A4F", "#74C69D", "#B7E4C7", "#1B4332", "#F4A261"] },
+          { cat: "photography", name: { ar: "تصوير منتجات", en: "Product photo" }, colors: ["#F5F5F5", "#E5E7EB", "#9CA3AF", "#1F2937", "#F59E0B"] },
+          { cat: "photography", name: { ar: "فيلم قديم", en: "Vintage film" }, colors: ["#8B5E34", "#D6A05A", "#F5E6D3", "#3E2723", "#C0A062"] },
+          { cat: "photography", name: { ar: "أبيض وأسود", en: "Black & white" }, colors: ["#000000", "#FFFFFF", "#6B7280", "#9CA3AF", "#E5E7EB"] },
+          { cat: "photography", name: { ar: "تصوير ليلي", en: "Night photo" }, colors: ["#0B0D2A", "#4361EE", "#7209B7", "#F72585", "#FFD60A"] },
+          { cat: "photography", name: { ar: "بورتريه", en: "Portrait photo" }, colors: ["#8B5E34", "#D6A05A", "#F5E6D3", "#4A2C1A", "#E8B4B8"] }
         ];
         var libChips = document.getElementById("libChips");
         var libGrid = document.getElementById("libGrid");
+        var libSearch = document.getElementById("libSearch");
         var currentLibCat = "all";
+        libSearch.addEventListener("input", renderLibrary);
         function renderLibrary() {
           libChips.innerHTML = "";
           LIB_CATS.forEach(function (cat) {
@@ -790,7 +949,15 @@
             libChips.appendChild(chip);
           });
           libGrid.innerHTML = "";
-          LIBRARY.filter(function (p) { return currentLibCat === "all" || p.cat === currentLibCat; }).forEach(function (p) {
+          var q = (libSearch.value || "").trim().toLowerCase();
+          LIBRARY.filter(function (p) {
+            if (currentLibCat !== "all" && p.cat !== currentLibCat) return false;
+            if (!q) return true;
+            var catName = "";
+            LIB_CATS.forEach(function (c) { if (c.id === p.cat) catName = ((c.ar || "") + " " + (c.en || "") + " " + (c.fr || "") + " " + (c.zh || "")).toLowerCase(); });
+            var pname = ((p.name.ar || "") + " " + (p.name.en || "") + " " + (p.name.fr || "") + " " + (p.name.zh || "")).toLowerCase();
+            return pname.indexOf(q) !== -1 || catName.indexOf(q) !== -1;
+          }).forEach(function (p) {
             var card = document.createElement("div");
             card.className = "lib-card";
             var strip = document.createElement("div");
@@ -817,10 +984,10 @@
         var toastTimer = null;
 
         var I18N = {
-          ar: { tagline: "ارمي أي صورة… وخد كل أكواد ألوانها في ثانية", dropTitle: "اسحب صورة وارميها هنا", dropText: "أو دوس الزر واختارها من جهازك — وهطلّع لك كل ألوانها بأكواد الهكس والنسب المئوية، واللون السائد في الصورة.", pickImage: "اختر صورة من جهازك", hint: "PNG · JPG · WebP · BMP · GIF — أو الصق صورة بـ", colorCount: "عدد الألوان", copyAll: "نسخ كل الأكواد", newImage: "صورة جديدة", distribution: "توزيع الألوان في الصورة", allColors: "كل الألوان — دوس على أي لون عشان تنسخ الكود", note: "الصورة بتتعالج على جهازك هنا في المتصفح، ومفيش أي صورة بتتبعت لأي مكان.", creditBy: "برمجة وتصميم المهندس جلال مسعد", whatsappTip: "تواصل عبر واتساب", themeLabel: "تبديل الوضع الداكن والنهاري", dropAria: "اختر صورة أو اسحبها هنا", tapToCopy: "دوس للنسخ", copiedCode: "اتنسخ الكود ", copiedAll: "اتنسخوا كل الأكواد ({n})", errNotImage: "الملف ده مش صورة. اختار ملف صورة (PNG أو JPG أو WebP…).", errEmpty: "الصورة دي فاضية أو مفيهاش ألوان قابلة للقراءة. جرّب صورة تانية.", errUnreadable: "معرفتش أقرا الصورة دي. جرّب صورة بصيغة PNG أو JPG.", pastedImage: "صورة ملصوقة", dimensions: "الأبعاد:", size: "الحجم:", dominant: "اللون السائد في الصورة", ofImage: "من الصورة", rankDominant: "السائد", copy: "انسخ", surpriseBtn: "اضغط مفاجأة", shadesTitle: "درجات اللون المختار", shadesNote: "دوس على أي لون في الشبكة عشان تشوف درجاته — ودوس على أي درجة عشان تنسخها.", downloadPng: "تحميل البالتة كصورة", historyTitle: "بالتاتك الأخيرة", historyEmpty: "لسه مفيش بالتات محفوظة — ارفع صورة وهتظهر هنا.", pngSaved: "اتحفظت البالتة كصورة", fromHistory: "بالتة من السجل", harmonyTitle: "تناسقات الألوان", harmonyHint: "اختار لون وطلّع التناسقات الجاهزة ليه — ودوس «استخدام» عشان تطبق أي تناسق على البالتة.", harmonyBase: "اللون الأساسي", schemeComp: "مكمّل", schemeAnalog: "متشابه", schemeTriad: "ثلاثي", schemeSplit: "منقسم مكمّل", schemeMono: "أحادي", useBtn: "استخدام", libraryTitle: "مكتبة بالتات جاهزة", libraryHint: "بالتات جاهزة حسب المجال — دوس على أي بالتة عشان تطبقها، ودوس على أي لون عشان تنسخه.", menuTools: "أدوات أخرى", menuHome: "الرئيسية", menuHomeDesc: "استخراج الألوان من صورة", menuLibrary: "مكتبة البالتات", menuLibraryDesc: "بالتات جاهزة حسب المجال", menuHarmony: "مولد التناسقات", menuHarmonyDesc: "تناسقات من لون واحد" },
-          en: { tagline: "Drop any image… and get all its color codes in a second", dropTitle: "Drag an image and drop it here", dropText: "Or press the button and choose one from your device — I'll show you all its colors with HEX codes and percentages, and the dominant color in the image.", pickImage: "Choose an image from your device", hint: "PNG · JPG · WebP · BMP · GIF — or paste an image with", colorCount: "Number of colors", copyAll: "Copy all codes", newImage: "New image", distribution: "Color distribution in the image", allColors: "All colors — tap any color to copy its code", note: "The image is processed on your device, right here in the browser, and no image is sent anywhere.", creditBy: "Programming and design by Eng. Galal Mosad", whatsappTip: "Contact via WhatsApp", themeLabel: "Switch dark / light mode", dropAria: "Choose an image or drag one here", tapToCopy: "Tap to copy", copiedCode: "Copied code ", copiedAll: "All codes copied ({n})", errNotImage: "This file is not an image. Choose an image file (PNG, JPG, WebP…).", errEmpty: "This image is empty or has no readable colors. Try another image.", errUnreadable: "I couldn't read this image. Try a PNG or JPG image.", pastedImage: "Pasted image", dimensions: "Dimensions:", size: "Size:", dominant: "Dominant color in the image", ofImage: "of the image", rankDominant: "Dominant", copy: "Copy", surpriseBtn: "Press for a surprise", shadesTitle: "Shades of the selected color", shadesNote: "Tap any color in the grid to see its shades — tap a shade to copy it.", downloadPng: "Download palette as image", historyTitle: "Your recent palettes", historyEmpty: "No palettes saved yet — upload an image and it will show up here.", pngSaved: "Palette saved as an image", fromHistory: "Palette from history", harmonyTitle: "Color harmonies", harmonyHint: "Pick a color and get ready-made harmonies — tap “Use” to apply any harmony to the palette.", harmonyBase: "Base color", schemeComp: "Complementary", schemeAnalog: "Analogous", schemeTriad: "Triadic", schemeSplit: "Split complementary", schemeMono: "Monochromatic", useBtn: "Use", libraryTitle: "Ready-made palette library", libraryHint: "Ready palettes by field — tap any palette to apply it, tap any color to copy it.", menuTools: "More tools", menuHome: "Home", menuHomeDesc: "Extract colors from an image", menuLibrary: "Palette library", menuLibraryDesc: "Ready palettes by field", menuHarmony: "Harmony generator", menuHarmonyDesc: "Harmonies from one color" },
-          fr: { tagline: "Déposez une image… et obtenez tous ses codes couleur en une seconde", dropTitle: "Glissez une image et déposez-la ici", dropText: "Ou appuyez sur le bouton et choisissez-en une sur votre appareil — je vous montrerai toutes ses couleurs avec les codes HEX et les pourcentages, ainsi que la couleur dominante de l'image.", pickImage: "Choisissez une image sur votre appareil", hint: "PNG · JPG · WebP · BMP · GIF — ou collez une image avec", colorCount: "Nombre de couleurs", copyAll: "Copier tous les codes", newImage: "Nouvelle image", distribution: "Répartition des couleurs dans l'image", allColors: "Toutes les couleurs — touchez une couleur pour copier son code", note: "L'image est traitée sur votre appareil, ici dans le navigateur, et aucune image n'est envoyée ailleurs.", creditBy: "Programmation et design par l'ingénieur Galal Mosad", whatsappTip: "Contacter via WhatsApp", themeLabel: "Basculer entre le mode sombre et clair", dropAria: "Choisissez une image ou glissez-en une ici", tapToCopy: "Touchez pour copier", copiedCode: "Code copié ", copiedAll: "Tous les codes ont été copiés ({n})", errNotImage: "Ce fichier n'est pas une image. Choisissez un fichier image (PNG, JPG, WebP…).", errEmpty: "Cette image est vide ou ne contient aucune couleur lisible. Essayez une autre image.", errUnreadable: "Impossible de lire cette image. Essayez une image PNG ou JPG.", pastedImage: "Image collée", dimensions: "Dimensions :", size: "Taille :", dominant: "Couleur dominante de l'image", ofImage: "de l'image", rankDominant: "Dominante", copy: "Copier", surpriseBtn: "Appuyez pour une surprise", shadesTitle: "Nuances de la couleur sélectionnée", shadesNote: "Touchez une couleur de la grille pour voir ses nuances — touchez une nuance pour la copier.", downloadPng: "Télécharger la palette en image", historyTitle: "Vos palettes récentes", historyEmpty: "Aucune palette enregistrée — importez une image et elle apparaîtra ici.", pngSaved: "Palette enregistrée en image", fromHistory: "Palette de l'historique", harmonyTitle: "Harmonies de couleurs", harmonyHint: "Choisissez une couleur et obtenez des harmonies prêtes — touchez « Utiliser » pour appliquer une harmonie à la palette.", harmonyBase: "Couleur de base", schemeComp: "Complémentaire", schemeAnalog: "Analogue", schemeTriad: "Triadique", schemeSplit: "Complémentaire divisée", schemeMono: "Monochromatique", useBtn: "Utiliser", libraryTitle: "Bibliothèque de palettes prêtes", libraryHint: "Palettes prêtes par domaine — touchez une palette pour l'appliquer, touchez une couleur pour la copier.", menuTools: "Autres outils", menuHome: "Accueil", menuHomeDesc: "Extraire les couleurs d'une image", menuLibrary: "Bibliothèque de palettes", menuLibraryDesc: "Palettes prêtes par domaine", menuHarmony: "Générateur d'harmonies", menuHarmonyDesc: "Harmonies à partir d'une couleur" },
-          zh: { tagline: "拖入任意图片…一秒获取所有颜色代码", dropTitle: "将图片拖放到这里", dropText: "或点击按钮从设备中选择一张图片——我会显示它的所有颜色、HEX 代码和百分比，以及图片中的主色。", pickImage: "从设备中选择图片", hint: "PNG · JPG · WebP · BMP · GIF——或按", colorCount: "颜色数量", copyAll: "复制所有代码", newImage: "新图片", distribution: "图片颜色分布", allColors: "所有颜色——点击任意颜色复制代码", note: "图片直接在浏览器中本地处理，不会发送到任何地方。", creditBy: "由工程师 Galal Mosad 编程与设计", whatsappTip: "通过 WhatsApp 联系", themeLabel: "切换深色 / 浅色模式", dropAria: "选择图片或将图片拖到这里", tapToCopy: "点击复制", copiedCode: "已复制代码 ", copiedAll: "已复制所有代码（{n}）", errNotImage: "该文件不是图片。请选择图片文件（PNG、JPG、WebP…）。", errEmpty: "该图片为空或没有可读取的颜色。请尝试另一张图片。", errUnreadable: "无法读取该图片。请尝试 PNG 或 JPG 图片。", pastedImage: "粘贴的图片", dimensions: "尺寸：", size: "大小：", dominant: "图片主色", ofImage: "图片占比", rankDominant: "主色", copy: "复制", surpriseBtn: "点击惊喜", shadesTitle: "所选颜色的深浅", shadesNote: "点击网格中的任意颜色查看其深浅——点击某个色块即可复制。", downloadPng: "下载调色板图片", historyTitle: "最近的调色板", historyEmpty: "还没有保存的调色板——上传图片后会显示在这里。", pngSaved: "调色板已保存为图片", fromHistory: "历史调色板", harmonyTitle: "色彩搭配", harmonyHint: "选一种颜色，即可获得现成的搭配方案——点击“使用”可将任意搭配应用到调色板。", harmonyBase: "基础颜色", schemeComp: "互补色", schemeAnalog: "类似色", schemeTriad: "三色", schemeSplit: "分裂互补色", schemeMono: "单色", useBtn: "使用", libraryTitle: "现成调色板库", libraryHint: "按行业分类的现成调色板——点击任意调色板即可应用，点击任意颜色即可复制。", menuTools: "更多工具", menuHome: "首页", menuHomeDesc: "从图片提取颜色", menuLibrary: "调色板库", menuLibraryDesc: "按行业分类的现成调色板", menuHarmony: "色彩搭配生成器", menuHarmonyDesc: "从一种颜色生成搭配" }
+          ar: { tagline: "ارمي أي صورة… وخد كل أكواد ألوانها في ثانية", dropTitle: "اسحب صورة وارميها هنا", dropText: "أو دوس الزر واختارها من جهازك — وهطلّع لك كل ألوانها بأكواد الهكس والنسب المئوية، واللون السائد في الصورة.", pickImage: "اختر صورة من جهازك", hint: "PNG · JPG · WebP · BMP · GIF — أو الصق صورة بـ", colorCount: "عدد الألوان", copyAll: "نسخ كل الأكواد", newImage: "صورة جديدة", distribution: "توزيع الألوان في الصورة", allColors: "كل الألوان — دوس على أي لون عشان تنسخ الكود", note: "الصورة بتتعالج على جهازك هنا في المتصفح، ومفيش أي صورة بتتبعت لأي مكان.", creditBy: "برمجة وتصميم المهندس جلال مسعد", whatsappTip: "تواصل عبر واتساب", themeLabel: "تبديل الوضع الداكن والنهاري", dropAria: "اختر صورة أو اسحبها هنا", tapToCopy: "دوس للنسخ", copiedCode: "اتنسخ الكود ", copiedAll: "اتنسخوا كل الأكواد ({n})", errNotImage: "الملف ده مش صورة. اختار ملف صورة (PNG أو JPG أو WebP…).", errEmpty: "الصورة دي فاضية أو مفيهاش ألوان قابلة للقراءة. جرّب صورة تانية.", errUnreadable: "معرفتش أقرا الصورة دي. جرّب صورة بصيغة PNG أو JPG.", pastedImage: "صورة ملصوقة", dimensions: "الأبعاد:", size: "الحجم:", dominant: "اللون السائد في الصورة", ofImage: "من الصورة", rankDominant: "السائد", copy: "انسخ", surpriseBtn: "اضغط مفاجأة", shadesTitle: "درجات اللون المختار", shadesNote: "دوس على أي لون في الشبكة عشان تشوف درجاته — ودوس على أي درجة عشان تنسخها.", downloadPng: "تحميل البالتة كصورة", historyTitle: "بالتاتك الأخيرة", historyEmpty: "لسه مفيش بالتات محفوظة — ارفع صورة وهتظهر هنا.", pngSaved: "اتحفظت البالتة كصورة", fromHistory: "بالتة من السجل", harmonyTitle: "تناسقات الألوان", harmonyHint: "اختار لون وطلّع التناسقات الجاهزة ليه — ودوس «استخدام» عشان تطبق أي تناسق على البالتة.", harmonyBase: "اللون الأساسي", schemeComp: "مكمّل", schemeAnalog: "متشابه", schemeTriad: "ثلاثي", schemeSplit: "منقسم مكمّل", schemeMono: "أحادي", useBtn: "استخدام", libraryTitle: "مكتبة بالتات جاهزة", libraryHint: "بالتات جاهزة حسب المجال — دوس على أي بالتة عشان تطبقها، ودوس على أي لون عشان تنسخه.", menuTools: "أدوات أخرى", menuHome: "الرئيسية", menuHomeDesc: "استخراج الألوان من صورة", menuLibrary: "مكتبة البالتات", menuLibraryDesc: "بالتات جاهزة حسب المجال", menuHarmony: "مولد التناسقات", menuHarmonyDesc: "تناسقات من لون واحد", libSearchPh: "ابحث عن بالتة أو مجال…" },
+          en: { tagline: "Drop any image… and get all its color codes in a second", dropTitle: "Drag an image and drop it here", dropText: "Or press the button and choose one from your device — I'll show you all its colors with HEX codes and percentages, and the dominant color in the image.", pickImage: "Choose an image from your device", hint: "PNG · JPG · WebP · BMP · GIF — or paste an image with", colorCount: "Number of colors", copyAll: "Copy all codes", newImage: "New image", distribution: "Color distribution in the image", allColors: "All colors — tap any color to copy its code", note: "The image is processed on your device, right here in the browser, and no image is sent anywhere.", creditBy: "Programming and design by Eng. Galal Mosad", whatsappTip: "Contact via WhatsApp", themeLabel: "Switch dark / light mode", dropAria: "Choose an image or drag one here", tapToCopy: "Tap to copy", copiedCode: "Copied code ", copiedAll: "All codes copied ({n})", errNotImage: "This file is not an image. Choose an image file (PNG, JPG, WebP…).", errEmpty: "This image is empty or has no readable colors. Try another image.", errUnreadable: "I couldn't read this image. Try a PNG or JPG image.", pastedImage: "Pasted image", dimensions: "Dimensions:", size: "Size:", dominant: "Dominant color in the image", ofImage: "of the image", rankDominant: "Dominant", copy: "Copy", surpriseBtn: "Press for a surprise", shadesTitle: "Shades of the selected color", shadesNote: "Tap any color in the grid to see its shades — tap a shade to copy it.", downloadPng: "Download palette as image", historyTitle: "Your recent palettes", historyEmpty: "No palettes saved yet — upload an image and it will show up here.", pngSaved: "Palette saved as an image", fromHistory: "Palette from history", harmonyTitle: "Color harmonies", harmonyHint: "Pick a color and get ready-made harmonies — tap “Use” to apply any harmony to the palette.", harmonyBase: "Base color", schemeComp: "Complementary", schemeAnalog: "Analogous", schemeTriad: "Triadic", schemeSplit: "Split complementary", schemeMono: "Monochromatic", useBtn: "Use", libraryTitle: "Ready-made palette library", libraryHint: "Ready palettes by field — tap any palette to apply it, tap any color to copy it.", menuTools: "More tools", menuHome: "Home", menuHomeDesc: "Extract colors from an image", menuLibrary: "Palette library", menuLibraryDesc: "Ready palettes by field", menuHarmony: "Harmony generator", menuHarmonyDesc: "Harmonies from one color", libSearchPh: "Search a palette or field…" },
+          fr: { tagline: "Déposez une image… et obtenez tous ses codes couleur en une seconde", dropTitle: "Glissez une image et déposez-la ici", dropText: "Ou appuyez sur le bouton et choisissez-en une sur votre appareil — je vous montrerai toutes ses couleurs avec les codes HEX et les pourcentages, ainsi que la couleur dominante de l'image.", pickImage: "Choisissez une image sur votre appareil", hint: "PNG · JPG · WebP · BMP · GIF — ou collez une image avec", colorCount: "Nombre de couleurs", copyAll: "Copier tous les codes", newImage: "Nouvelle image", distribution: "Répartition des couleurs dans l'image", allColors: "Toutes les couleurs — touchez une couleur pour copier son code", note: "L'image est traitée sur votre appareil, ici dans le navigateur, et aucune image n'est envoyée ailleurs.", creditBy: "Programmation et design par l'ingénieur Galal Mosad", whatsappTip: "Contacter via WhatsApp", themeLabel: "Basculer entre le mode sombre et clair", dropAria: "Choisissez une image ou glissez-en une ici", tapToCopy: "Touchez pour copier", copiedCode: "Code copié ", copiedAll: "Tous les codes ont été copiés ({n})", errNotImage: "Ce fichier n'est pas une image. Choisissez un fichier image (PNG, JPG, WebP…).", errEmpty: "Cette image est vide ou ne contient aucune couleur lisible. Essayez une autre image.", errUnreadable: "Impossible de lire cette image. Essayez une image PNG ou JPG.", pastedImage: "Image collée", dimensions: "Dimensions :", size: "Taille :", dominant: "Couleur dominante de l'image", ofImage: "de l'image", rankDominant: "Dominante", copy: "Copier", surpriseBtn: "Appuyez pour une surprise", shadesTitle: "Nuances de la couleur sélectionnée", shadesNote: "Touchez une couleur de la grille pour voir ses nuances — touchez une nuance pour la copier.", downloadPng: "Télécharger la palette en image", historyTitle: "Vos palettes récentes", historyEmpty: "Aucune palette enregistrée — importez une image et elle apparaîtra ici.", pngSaved: "Palette enregistrée en image", fromHistory: "Palette de l'historique", harmonyTitle: "Harmonies de couleurs", harmonyHint: "Choisissez une couleur et obtenez des harmonies prêtes — touchez « Utiliser » pour appliquer une harmonie à la palette.", harmonyBase: "Couleur de base", schemeComp: "Complémentaire", schemeAnalog: "Analogue", schemeTriad: "Triadique", schemeSplit: "Complémentaire divisée", schemeMono: "Monochromatique", useBtn: "Utiliser", libraryTitle: "Bibliothèque de palettes prêtes", libraryHint: "Palettes prêtes par domaine — touchez une palette pour l'appliquer, touchez une couleur pour la copier.", menuTools: "Autres outils", menuHome: "Accueil", menuHomeDesc: "Extraire les couleurs d'une image", menuLibrary: "Bibliothèque de palettes", menuLibraryDesc: "Palettes prêtes par domaine", menuHarmony: "Générateur d'harmonies", menuHarmonyDesc: "Harmonies à partir d'une couleur", libSearchPh: "Rechercher une palette ou un domaine…" },
+          zh: { tagline: "拖入任意图片…一秒获取所有颜色代码", dropTitle: "将图片拖放到这里", dropText: "或点击按钮从设备中选择一张图片——我会显示它的所有颜色、HEX 代码和百分比，以及图片中的主色。", pickImage: "从设备中选择图片", hint: "PNG · JPG · WebP · BMP · GIF——或按", colorCount: "颜色数量", copyAll: "复制所有代码", newImage: "新图片", distribution: "图片颜色分布", allColors: "所有颜色——点击任意颜色复制代码", note: "图片直接在浏览器中本地处理，不会发送到任何地方。", creditBy: "由工程师 Galal Mosad 编程与设计", whatsappTip: "通过 WhatsApp 联系", themeLabel: "切换深色 / 浅色模式", dropAria: "选择图片或将图片拖到这里", tapToCopy: "点击复制", copiedCode: "已复制代码 ", copiedAll: "已复制所有代码（{n}）", errNotImage: "该文件不是图片。请选择图片文件（PNG、JPG、WebP…）。", errEmpty: "该图片为空或没有可读取的颜色。请尝试另一张图片。", errUnreadable: "无法读取该图片。请尝试 PNG 或 JPG 图片。", pastedImage: "粘贴的图片", dimensions: "尺寸：", size: "大小：", dominant: "图片主色", ofImage: "图片占比", rankDominant: "主色", copy: "复制", surpriseBtn: "点击惊喜", shadesTitle: "所选颜色的深浅", shadesNote: "点击网格中的任意颜色查看其深浅——点击某个色块即可复制。", downloadPng: "下载调色板图片", historyTitle: "最近的调色板", historyEmpty: "还没有保存的调色板——上传图片后会显示在这里。", pngSaved: "调色板已保存为图片", fromHistory: "历史调色板", harmonyTitle: "色彩搭配", harmonyHint: "选一种颜色，即可获得现成的搭配方案——点击“使用”可将任意搭配应用到调色板。", harmonyBase: "基础颜色", schemeComp: "互补色", schemeAnalog: "类似色", schemeTriad: "三色", schemeSplit: "分裂互补色", schemeMono: "单色", useBtn: "使用", libraryTitle: "现成调色板库", libraryHint: "按行业分类的现成调色板——点击任意调色板即可应用，点击任意颜色即可复制。", menuTools: "更多工具", menuHome: "首页", menuHomeDesc: "从图片提取颜色", menuLibrary: "调色板库", menuLibraryDesc: "按行业分类的现成调色板", menuHarmony: "色彩搭配生成器", menuHarmonyDesc: "从一种颜色生成搭配", libSearchPh: "搜索调色板或行业…" }
         };
         var currentLang = "ar";
         function t(key) { var d = I18N[currentLang] || I18N.ar; return d[key] || I18N.ar[key] || key; }
@@ -841,6 +1008,8 @@
           renderHistory();
           renderHarmonies();
           renderLibrary();
+          var libSearchEl = document.getElementById("libSearch");
+          if (libSearchEl) libSearchEl.placeholder = t("libSearchPh");
         }
         function applyTheme(theme) {
           document.documentElement.setAttribute("data-theme", theme);
