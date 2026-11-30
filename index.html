@@ -558,12 +558,12 @@
           propBar.innerHTML = "";
           colorGrid.innerHTML = "";
           palette.forEach(function (c, idx) {
-            var t = textOn(c.r, c.g, c.b);
+            var tc = textOn(c.r, c.g, c.b);
 
             var seg = document.createElement("button");
             seg.type = "button";
             seg.style.background = c.hex;
-            seg.style.color = t;
+            seg.style.color = tc;
             seg.style.flex = c.pct + " 1 0";
             seg.title = c.hex + " — " + fmtPctLatin(c.pct);
             seg.setAttribute("aria-label", t("copy") + " " + c.hex);
@@ -579,7 +579,7 @@
             card.type = "button";
             card.className = "swatch";
             card.style.background = c.hex;
-            card.style.color = t;
+            card.style.color = tc;
             card.setAttribute("aria-label", t("copy") + " " + c.hex);
             card.innerHTML =
               "<span class='fill'>" +
